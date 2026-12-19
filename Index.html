@@ -1,0 +1,109 @@
+    if (weights.length>=2){
+      card.appendChild(h("p","ex-meta", `${fmtKg(weights[0])} kg \u2192 ${fmtKg(weights[weights.length-1])} kg sur ${weights.length} séances`));
+      const svg = sparkline(weights);
+      if (svg) card.appendChild(svg);
+    } else if (!entries.length) {
+      card.appendChild(h("p","ex-meta","Pas encore assez de séances enregistrées pour une courbe"));
+    }
+    if (entries.length){
+      const list = h("div","prog-hist");
+      entries.slice(-3).reverse().forEach(e=>{
+        const r = h("div","prog-hist-row");
+        r.appendChild(h("span",null, fmtDate(e.d)));
+        r.appendChild(h("span",null, (e.w!==null ? `${fmtKg(e.w)} kg · ` : "") + `${e.setsDone}/${e.sets} × ${e.reps}`));
+        list.appendChild(r);
+      });
+      card.appendChild(list);
+    }
+    root.appendChild(card);
+  });
+
+  root.appendChild(h("h2","title","Historique des séances"));
+  if (!store.history.length){
+    root.appendChild(h("p","hint","Aucune séance enregistrée pour l'instant. Termine une séance pour la voir apparaître ici."));
+  } else {
+    [...store.history].reverse().forEach(hh=>{
+      const item = h("div","hist-item glass");
+      const top = h("div","hist-top");
+      const dayLabel = DAYS[hh.day] ? DAYS[hh.day].label : hh.day;
+      top.appendChild(h("span",null, dayLabel));
+      top.appendChild(h("span","d", fmtDate(hh.date) + (hh.duration ? ` · ${hh.duration} min` : "")));
+      item.appendChild(top);
+      const line = (hh.exercises||[]).map(ex => ex.weight!==null && ex.weight!==undefined ? `${ex.name} ${fmtKg(ex.weight)}kg (${ex.setsDone}/${ex.sets})` : `${ex.name} (${ex.setsDone}/${ex.sets})`).join(" · ");
+      item.appendChild(h("p","hist-line", line));
+      if (hh.difficulte || hh.energie){
+        const sub = h("div","hist-sub-row");
+        sub.appendChild(h("span",null, hh.difficulte ? `Difficulté ${hh.difficulte}/5` : ""));
+        sub.appendChild(h("span",null, hh.energie ? `Énergie ${hh.energie}/5` : ""));
+        item.appendChild(sub);
+      }
+      if (hh.note) item.appendChild(h("p","hist-note", hh.note));
+      root.appendChild(item);
+    });
+  }
+}
+
+function renderProfil(){
+  const root = document.getElementById("view-profil");
+  root.innerHTML = "";
+  const p = store.profile;
+  const fields = [
+    ["pseudo","Prénom ou pseudo","text"], ["age","Âge","number"], ["taille","Taille (cm)","number"],
+    ["poids","Poids actuel (kg)","number"], ["dateDebut","Début de l'entraînement","date"],
+    ["objectif","Objectif sportif","text"]
+  ];
+  fields.forEach(([key,label,type])=>{
+    const f = h("div","field");
+    f.appendChild(h("label",null,label));
+    const inp = h("input"); inp.type=type; inp.value = p[key] || "";
+    inp.oninput = () => { p[key]=inp.value; save(); };
+    f.appendChild(inp);
+    root.appendChild(f);
+  });
+  const niv = h("div","field");
+  niv.appendChild(h("label",null,"Niveau sportif"));
+  const sel = h("select");
+  ["débutant","intermédiaire","avancé"].forEach(v=>{
+    const o = h("option",null,v.charAt(0).toUpperCase()+v.slice(1)); o.value=v;
+    if (p.niveau===v) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => { p.niveau = sel.value; save(); };
+  niv.appendChild(sel);
+  root.appendChild(niv);
+
+  const desc = h("div","field");
+  desc.appendChild(h("label",null,"Description de tes objectifs"));
+  const ta = h("textarea"); ta.value = p.description || "";
+  ta.oninput = () => { p.description = ta.value; save(); };
+  desc.appendChild(ta);
+  root.appendChild(desc);
+
+  root.appendChild(h("h2","title","Réinitialisation"));
+  const resetBtn = h("button","btn ghost", "Réinitialiser toutes mes données");
+  resetBtn.onclick = () => {
+    if (!resetArmed){
+      resetArmed = true;
+      resetBtn.textContent = "Confirmer la réinitialisation";
+    } else {
+      Object.keys(activeRestTimers).forEach(clearRestTimer);
+      clearActiveSession();
+      store = defaultStore();
+      save(); resetArmed=false;
+      render();
+    }
+  };
+  root.appendChild(resetBtn);
+}
+
+window.addEventListener("hashchange", ()=>{
+  const parts = location.hash.replace("#","").split("/");
+  if (VIEW_ORDER.includes(parts[0])) currentView = parts[0];
+  if (DAY_ORDER.includes(parts[1])) currentDay = parts[1];
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
