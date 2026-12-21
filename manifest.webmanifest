@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Mes séances",
+  "short_name": "Séances",
+  "description": "Suivi de tes séances de musculation",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07070a",
+  "theme_color": "#07070a",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
