@@ -305,18 +305,6 @@ select{font-size:16px}
 .br-day .bar{grid-column:1/-1;order:3}
 .br-day .v{order:2}
 
-/* Historique : disposition dorée, pas de ligne par ligne */
-.hist-top{display:grid;grid-template-columns:1.618fr 1fr;gap:21px;margin-bottom:21px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
-.hist-top .big{font-size:34px;font-weight:700;line-height:1.1}
-.hist-top .lbl{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:8px}
-.hist-top .side{border-left:2px solid var(--text);padding-left:13px;font-size:12.5px;color:var(--muted);line-height:1.7}
-.hist-top .side b{color:var(--text)}
-.hist-list{display:grid;grid-template-columns:1.618fr 1fr;gap:13px}
-.hist-list .hist-item{margin-bottom:0;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
-.hist-list .hist-item.open{grid-column:1/-1}
-.hist-list .hist-item .row{flex-direction:column;align-items:flex-start;gap:5px}
-@media (max-width:380px){.hist-list{gap:8px}.br-grid{gap:13px}}
-
 /* Profil adouci : sans-serif, gris doux, formes carrées, grille dorée */
 #view-profil{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#e8e8e8}
 #view-profil .card,#view-profil .glass{background:#161616;border:1px solid #262626;padding:21px;margin-bottom:0}
@@ -348,6 +336,94 @@ select{font-size:16px}
 .prof-fields .field{margin-bottom:0}
 .prof-fields .wide{grid-column:1/-1}
 @media (max-width:380px){.prof-grid{gap:13px}.prof-fields{gap:8px}}
+
+/* ===== Aide : coach muscu local (moteur de règles, sans IA ni réseau) ===== */
+.aide-intro{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 0 13px}
+.aide-intro b{color:var(--text)}
+/* Glyph Mound Voice Input (@kedhareswer, 21st.dev) — portage fidèle en vanilla,
+   seule adaptation visuelle : bordures carrées (brutaliste), point de statut carré. */
+.gm-card{
+  --gm-bg:#0b0b0b; --gm-fg:#f4f4f4; --gm-muted:#8a8a8a;
+  position:relative;width:100%;height:136px;overflow:hidden;margin-bottom:21px;
+  color:var(--gm-fg);border-radius:0;
+  background:color-mix(in oklab,var(--gm-fg) 7%,var(--gm-bg));
+  box-shadow:inset 0 1px 0 color-mix(in oklab,var(--gm-fg) 6%,transparent),
+    0 0 0 1px color-mix(in oklab,var(--gm-fg) 5%,transparent),
+    0 24px 48px -16px color-mix(in oklab,black 45%,transparent);
+  animation:br-slide .55s cubic-bezier(.16,1,.3,1) both;
+}
+.gm-card canvas{position:absolute;left:0;top:0;pointer-events:none}
+.gm-text{
+  position:absolute;left:18px;top:15px;right:92px;font-size:14px;line-height:19.5px;
+  max-height:78px;overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+.gm-idle,.gm-listen{
+  position:absolute;left:0;top:0;white-space:nowrap;color:var(--gm-muted);pointer-events:none;
+}
+.gm-words{position:relative;margin:0;color:color-mix(in oklab,var(--gm-fg) 92%,transparent)}
+.gm-words span{display:inline-block;opacity:0}
+.gm-status{
+  position:absolute;right:19px;top:15px;height:19.5px;display:flex;align-items:center;gap:5px;
+  color:var(--gm-muted);font-size:11px;font-variant-numeric:tabular-nums;
+  transition:opacity .3s;opacity:0;
+}
+.gm-status.live{opacity:1}
+.gm-dot{display:block;width:5px;height:5px;background:var(--gm-fg);border-radius:0}
+.gm-dot.pulse{animation:gmv-pulse 1.1s ease-in-out infinite}
+@keyframes gmv-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.gm-btn{
+  position:absolute;right:14px;bottom:21px;width:41px;height:41px;border-radius:0;border:0;
+  display:grid;place-items:center;cursor:pointer;padding:0;
+  background:color-mix(in oklab,var(--gm-fg) 14%,var(--gm-bg));color:var(--gm-fg);
+  transition:background-color .2s;
+}
+.gm-btn:active{transform:scale(.95)}
+.gm-icon{
+  position:absolute;inset:0;display:grid;place-items:center;
+  transition:opacity .2s,transform .2s;opacity:0;transform:scale(.75);
+  transition-duration:140ms;transition-delay:0ms;pointer-events:none;
+}
+.gm-icon.on{opacity:1;transform:scale(1);transition-duration:200ms;transition-delay:120ms}
+.gm-stop-sq{display:block;width:11px;height:11px;background:var(--gm-fg);border-radius:0}
+.gm-think-dots{display:flex;gap:3px}
+.gm-think-dots span{display:block;width:3.5px;height:3.5px;background:var(--gm-fg);border-radius:0}
+@media (prefers-reduced-motion:reduce){
+  .gm-dot.pulse{animation:none}
+  .gm-status,.gm-btn,.gm-icon{transition:none}
+}
+.aide-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:21px}
+.aide-chip{
+  background:transparent;border:1px solid var(--border);color:var(--text);
+  padding:10px 13px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:44px;
+  transition:transform .12s;text-align:left;
+}
+.aide-chip:active{transform:translate(2px,2px)}
+.aide-msg{margin-bottom:21px;font-size:13.5px;line-height:1.65;animation:br-slide .45s cubic-bezier(.16,1,.3,1) both;white-space:pre-line;overflow-wrap:anywhere}
+.aide-msg .who{font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin:0 0 5px;font-weight:700}
+.aide-msg.me{border-left:2px solid var(--faint);padding-left:13px}
+.aide-msg.coach{border-left:2px solid var(--text);padding-left:13px}
+.aide-plan{border:1px solid var(--border);margin-top:13px;white-space:normal}
+.aide-plan .row{
+  display:flex;justify-content:space-between;gap:13px;padding:10px 13px;
+  border-bottom:1px solid var(--border-soft);font-size:13px;
+}
+.aide-plan .row:last-child{border-bottom:none}
+.aide-plan .row span{color:var(--muted)}
+.aide-plan .row b{font-variant-numeric:tabular-nums;text-align:right}
+.aide-apply{margin-top:13px}
+.aide-form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:34px}
+.aide-form label{grid-column:1/-1;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.aide-form input{
+  width:100%;padding:13px;border:1px solid var(--border);background:var(--input);
+  color:var(--text);font-size:16px;font-family:inherit;min-height:52px;
+}
+.aide-form input:focus{border-color:var(--text);outline:none}
+.aide-form button{
+  background:var(--primary);color:var(--primary-fg);border:1px solid var(--primary);
+  padding:0 21px;font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;min-height:52px;transition:transform .12s;
+}
+.aide-form button:active{transform:translate(2px,2px)}
 </style>
 
 <body data-theme="brutaliste">
@@ -359,7 +435,7 @@ select{font-size:16px}
 <main>
   <div class="view" id="view-accueil"></div>
   <div class="view" id="view-seances"></div>
-  <div class="view" id="view-historique"></div>
+  <div class="view" id="view-aide"></div>
   <div class="view" id="view-profil"></div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -368,8 +444,8 @@ select{font-size:16px}
 </nav>
 <script>
 
-const VIEW_ORDER = ["accueil","seances","historique","profil"];
-const VIEW_LABELS = {accueil:"Accueil", seances:"Séances", historique:"Historique", profil:"Profil"};
+const VIEW_ORDER = ["accueil","seances","aide","profil"];
+const VIEW_LABELS = {accueil:"Accueil", seances:"Séances", aide:"Aide", profil:"Profil"};
 const DAY_ORDER = ["lundi","mercredi","vendredi"];
 const DAILY_KEY = "prog-musculation-quotidien-v1";
 function dailyState(){
@@ -438,7 +514,7 @@ const KEY_SETTINGS = "prog-musculation-settings-v1";
 function h(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 function localISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");} function todayStr(){ return localISO(new Date()); }
 function clampNum(v,min,max,dflt){const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):(dflt??min);}
-function sanitizeStore(d){const out={exos:{},profile:{},history:[],program:(d.program&&typeof d.program==="object")?d.program:null};if(d.exos&&typeof d.exos==="object")for(const[k,v]of Object.entries(d.exos)){if(v&&typeof v==="object")out.exos[String(k).slice(0,80)]={weight:v.weight==null?null:clampNum(v.weight,0,500,null),done:Array.isArray(v.done)?v.done.slice(0,10).map(Boolean):[false,false,false],date:typeof v.date==="string"?v.date.slice(0,10):null};}if(d.profile&&typeof d.profile==="object"){for(const[k,v]of Object.entries(d.profile)){if(typeof v==="number")out.profile[k]=clampNum(v,0,1000,0);else if(typeof v==="string")out.profile[k]=v.slice(0,100);else if(typeof v==="boolean")out.profile[k]=v;else if(Array.isArray(v))out.profile[k]=v.slice(0,200).map(x=>x&&typeof x==="object"?{date:String(x.date||"").slice(0,10),poids:clampNum(x.poids??x.weight,0,500,0)}:clampNum(x,0,500,0));}}if(Array.isArray(d.history))out.history=d.history.slice(0,2000).filter(x=>x&&typeof x==="object");return out;}
+function sanitizeStore(d){const out={exos:{},profile:{},history:[],program:(d.program&&typeof d.program==="object")?d.program:null};if(d.exos&&typeof d.exos==="object")for(const[k,v]of Object.entries(d.exos)){if(v&&typeof v==="object")out.exos[String(k).slice(0,80)]={weight:v.weight==null?null:clampNum(v.weight,0,500,null),done:Array.isArray(v.done)?v.done.slice(0,10).map(Boolean):[false,false,false],date:typeof v.date==="string"?v.date.slice(0,10):null};}if(d.profile&&typeof d.profile==="object"){for(const[k,v]of Object.entries(d.profile)){if(typeof v==="number")out.profile[k]=clampNum(v,0,1000,0);else if(typeof v==="string")out.profile[k]=v.slice(0,100);else if(typeof v==="boolean")out.profile[k]=v;else if(Array.isArray(v))out.profile[k]=v.slice(0,200).map(x=>x&&typeof x==="object"?{date:String(x.date||"").slice(0,10),poids:clampNum(x.poids??x.weight,0,500,0)}:clampNum(x,0,500,0));}}if(Array.isArray(d.history))out.history=d.history.slice(0,2000).filter(x=>x&&typeof x==="object");if(d.coachPlan&&typeof d.coachPlan==="object")out.coachPlan={exercise:String(d.coachPlan.exercise||"").slice(0,80),weeks:Array.isArray(d.coachPlan.weeks)?d.coachPlan.weeks.slice(0,8):[],appliedAt:String(d.coachPlan.appliedAt||"").slice(0,10),currentWeek:clampNum(d.coachPlan.currentWeek,1,8,1)};return out;}
 function fmtDate(iso){ return new Date(iso+"T00:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}); }
 function fmtDateLong(iso){ return new Date(iso+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"short"}); }
 function uid(){ return "ex"+Math.random().toString(36).slice(2,9); }
@@ -462,9 +538,9 @@ function durationSince(dateIso){
   return years+" an"+(years>1?"s":"")+(rem?` et ${rem} mois`:"");
 }
 
-let store = { exos:{}, profile:{}, history:[], program:null };
+let store = { exos:{}, profile:{}, history:[], program:null, coachPlan:null };
 let settings = { theme:"brutaliste", sounds:true };
-let freeMode=false, freeExos=[], histFilter="all", resetArmed=false;
+let freeMode=false, freeExos=[], resetArmed=false;
 
 try{
   const raw=localStorage.getItem(KEY);
@@ -474,7 +550,8 @@ try{
       exos:p.exos&&typeof p.exos==="object"?p.exos:{},
       profile:p.profile&&typeof p.profile==="object"?p.profile:{},
       history:Array.isArray(p.history)?p.history:[],
-      program:p.program&&typeof p.program==="object"?p.program:null
+      program:p.program&&typeof p.program==="object"?p.program:null,
+      coachPlan:p.coachPlan&&typeof p.coachPlan==="object"?p.coachPlan:null
     };
   }
 }catch(e){}
@@ -615,7 +692,11 @@ function swText(){
 function swTick(){ const el=document.getElementById("sw-time"); if(el) el.textContent=swText(); persistTimer(); }
 function resetTimer(){ swElapsed=0; swRunning=false; clearInterval(swIv); swIv=null; localStorage.removeItem(KEY_TIMER); }
 
-let currentView = VIEW_ORDER.includes((location.hash.split("/")[0]||"").replace("#","")) ? location.hash.split("/")[0].replace("#","") : "accueil";
+let currentView = (function(){
+  const v=(location.hash.split("/")[0]||"").replace("#","");
+  if(v==="historique") return "aide"; /* ancien onglet Historique remplacé par Aide */
+  return VIEW_ORDER.includes(v) ? v : "accueil";
+})();
 let currentDay = DAY_ORDER.includes(location.hash.split("/")[1]||"") ? location.hash.split("/")[1] : "lundi";
 function setHash(){ location.hash=currentView+(currentView==="seances"?"/"+currentDay:""); }
 
@@ -649,7 +730,7 @@ function render(){
   document.getElementById("hdr-title").textContent = currentView==="seances" ? (freeMode?"Séance libre":"Mes séances") : VIEW_LABELS[currentView];
   document.getElementById("hdr-sub").textContent = currentView==="seances"
     ? (freeMode?"Exercices au choix":"Dos · Pecs · Bras · Abdos")
-    : {accueil:"Tes muscles, ta prochaine séance", historique:"Toutes tes séances passées", profil:"Profil & réglages"}[currentView];
+    : {accueil:"Tes muscles, ta prochaine séance", aide:"Ton coach muscu, sans IA ni réseau", profil:"Profil & réglages"}[currentView];
   document.getElementById("day-seg").style.display = (currentView==="seances"&&!freeMode)?"flex":"none";
 
   mountSeg(document.getElementById("main-seg"), VIEW_ORDER.map(k=>({key:k,label:VIEW_LABELS[k]})), currentView, k=>{
@@ -664,7 +745,7 @@ function render(){
   document.getElementById("view-"+currentView).classList.add("show");
   if(currentView==="accueil") renderAccueil();
   if(currentView==="seances") renderSeances();
-  if(currentView==="historique") renderHistorique();
+  if(currentView==="aide") renderAide();
   if(currentView==="profil") renderProfil();
 }
 
@@ -1204,82 +1285,896 @@ function renderFinishSheet(root, day, isFree){
   sheet.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-function renderHistorique(){
-  const root=document.getElementById("view-historique"); root.innerHTML="";
-  if(!store.history.length){
-    const c=h("div","card glass");
-    c.appendChild(h("p","hero-title","Aucune séance"));
-    c.appendChild(h("p","hint","Termine une séance pour la retrouver ici."));
-    const b=h("button","btn","Aller aux séances");
-    b.style.marginTop="12px";
-    b.onclick=()=>{ currentView="seances"; setHash(); render(); };
-    c.appendChild(b);
-    root.appendChild(c); return;
+
+/* ===== Aide : coach muscu gratuit intégré =====
+   Moteur de règles 100 % local : aucune IA, aucune clé API, aucun réseau.
+   Il lit les vraies données de l'app (programme, historique, poids) et
+   répond en phrases claires. La conversation est gardée sur le téléphone
+   (clé séparée, 50 messages maximum). */
+const KEY_AIDE = "prog-musculation-aide-v1";
+let aideMessages = [];
+try{
+  const rawAide = JSON.parse(localStorage.getItem(KEY_AIDE)||"[]");
+  if(Array.isArray(rawAide)){
+    aideMessages = rawAide.filter(m=>m&&typeof m.text==="string"&&(m.role==="me"||m.role==="coach"))
+      .slice(-50).map(m=>({role:m.role,text:m.text.slice(0,4000),
+        plan:(m.plan&&typeof m.plan==="object"&&Array.isArray(m.plan.weeks))?m.plan:null}));
   }
-  const totalSets=store.history.reduce((a,s)=>a+(s.exercises||[]).reduce((x,e)=>x+(e.setsDone||0),0),0);
-  const lastSess=store.history[store.history.length-1];
-  const histTop=h("div","hist-top");
-  const histLeft=h("div");
-  histLeft.appendChild(h("div","big",String(store.history.length)));
-  histLeft.appendChild(h("div","lbl","séance"+(store.history.length>1?"s":"")+" enregistrée"+(store.history.length>1?"s":"")));
-  histTop.appendChild(histLeft);
-  const histSide=h("div","side");
-  const sideB=h("b",null,totalSets+" séries"); histSide.appendChild(sideB);
-  histSide.appendChild(document.createTextNode(" terminées au total."));
-  histSide.appendChild(document.createElement("br"));
-  histSide.appendChild(document.createTextNode("Dernière séance : "+fmtDateLong(lastSess.date)+"."));
-  histSide.appendChild(document.createElement("br"));
-  histSide.appendChild(document.createTextNode("Touche une séance pour voir le détail."));
-  histTop.appendChild(histSide);
-  root.appendChild(histTop);
-  const filtWrap=h("div","filter-chips");
-  ["all","lundi","mercredi","vendredi","libre"].forEach(f=>{
-    const label=f==="all"?"Tout":f.charAt(0).toUpperCase()+f.slice(1);
-    const b=h("button","btn ghost sm"+(histFilter===f?" active":""), label);
-    b.onclick=()=>{ histFilter=f; renderHistorique(); };
-    filtWrap.appendChild(b);
+}catch(e){}
+let aideThinking=false, aideListening=false, aideDraft="";
+
+function aideSave(){
+  aideMessages=aideMessages.slice(-50);
+  try{ localStorage.setItem(KEY_AIDE, JSON.stringify(aideMessages)); }catch(e){}
+}
+function aideNorm(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function aideBodyWeight(){
+  const ph=((store.profile&&store.profile.poidsHistory)||[])
+    .filter(e=>e&&Number(e.poids)>0).sort((a,b)=>a.date<b.date?-1:1);
+  if(ph.length) return Number(ph[ph.length-1].poids);
+  const w=parseFloat(store.profile&&store.profile.poids);
+  return w>0?w:null;
+}
+const AIDE_ALIASES=[
+  [/developpe|bench/,"Développé couché"],
+  [/souleve de terre|deadlift/,"Soulevé de terre"],
+  [/squat/,"Squat"],
+  [/rowing/,"Rowing barre"],
+  [/tirage/,"Tirage vertical"],
+  [/traction/,"Tractions"],
+  [/curl haltere/,"Curl haltères"],
+  [/curl|biceps/,"Curl barre"],
+  [/triceps|extension/,"Extension triceps"],
+  [/pompe/,"Pompes"],
+  [/ecarte/,"Écarté haltères"],
+  [/crunch|abdo/,"Crunch"],
+  [/planche/,"Planche"],
+  [/releve de jambe/,"Relevés de jambes"]
+];
+function aideFindExercise(q){
+  for(const [re,name] of AIDE_ALIASES){ if(re.test(q)) return name; }
+  const names=new Set(EXERCISE_LIB.map(e=>e.name));
+  Object.values(DAYS).forEach(d=>d.exos.forEach(e=>names.add(e.name)));
+  for(const name of names){ if(q.includes(aideNorm(name))) return name; }
+  return null;
+}
+function aideExerciseData(name){
+  const occurrences=[];
+  Object.keys(DAYS).forEach(dayKey=>DAYS[dayKey].exos.forEach(ex=>{
+    if(ex.name===name) occurrences.push({dayKey,ex});
+  }));
+  const lib=EXERCISE_LIB.find(e=>e.name===name);
+  const first=occurrences.length?occurrences[0].ex:null;
+  const bw=first?!!first.bw:(lib?!!lib.bw:false);
+  let weight=null;
+  if(first&&store.exos[first.id]&&store.exos[first.id].weight!=null) weight=Number(store.exos[first.id].weight);
+  if(weight==null&&first&&first.weight!=null) weight=Number(first.weight);
+  const hist=weightHistory(name,10);
+  if(weight==null&&hist.length) weight=hist[hist.length-1].weight;
+  if(weight==null&&lib&&lib.defaultWeight!=null) weight=lib.defaultWeight;
+  return {
+    name, occurrences, bw, weight:(weight!=null&&weight>0)?weight:null,
+    sets:first?first.sets:(lib?lib.defaultSets:3),
+    reps:first?first.reps:(lib?lib.defaultReps:10),
+    unit:first&&first.unit?first.unit:(lib&&lib.unit?lib.unit:"kg"),
+    history:hist
+  };
+}
+function aideRoundHalf(n){ return Math.round(n*2)/2; }
+function aideBuildPlan(data, baseWeight){
+  const sets=Math.max(1,Math.min(10,data.sets||3));
+  const reps=Math.max(1,Math.min(100,data.reps||10));
+  if(data.bw){
+    return {exercise:data.name,bw:true,weeks:[0,1,2,3].map(i=>({
+      label:"Semaine "+(i+1),sets,reps:reps+i,weight:null
+    }))};
+  }
+  const w=aideRoundHalf(baseWeight);
+  return {exercise:data.name,bw:false,weeks:[
+    {label:"Semaine 1",sets,reps,weight:w},
+    {label:"Semaine 2",sets,reps:reps+1,weight:w},
+    {label:"Semaine 3",sets,reps,weight:aideRoundHalf(w+2.5)},
+    {label:"Semaine 4",sets,reps:reps+1,weight:aideRoundHalf(w+2.5)}
+  ]};
+}
+function aidePlanText(plan){
+  return plan.weeks.map(wk=>wk.label+" : "+(wk.weight!=null?frNum(wk.weight,wk.weight%1?1:0)+" kg · ":"")+wk.sets+" séries de "+wk.reps+" répétitions").join("\n");
+}
+function aideProgressionAnswer(raw,q){
+  let name=aideFindExercise(q);
+  let assumed=false;
+  if(!name){
+    const history=store.history.slice().sort((a,b)=>a.date<b.date?-1:1);
+    for(let i=history.length-1;i>=0&&!name;i--){
+      const found=(history[i].exercises||[]).find(e=>e.weight!=null&&(e.setsDone||0)>=1);
+      if(found) name=found.name;
+    }
+    if(!name) name="Développé couché";
+    assumed=true;
+  }
+  const data=aideExerciseData(name);
+  const citedWeight=q.match(/(\d+(?:[.,]\d+)?)\s*kg/);
+  const citedWeeks=q.match(/(\d+)\s*semaines?/);
+  const weeks=citedWeeks?parseInt(citedWeeks[1],10):null;
+  const baseWeight=citedWeight?parseFloat(citedWeight[1].replace(",",".")):data.weight;
+  const lowName=name.charAt(0).toLowerCase()+name.slice(1);
+
+  if(!data.bw&&!baseWeight){
+    return {text:"Je n'ai pas encore ton poids actuel au "+lowName+" dans l'app. Dis-moi par exemple : « je suis à 40 kg au "+lowName+" depuis 3 semaines », et je te calculerai le plan des 4 prochaines semaines."};
+  }
+  const plan=aideBuildPlan(data,baseWeight);
+  const lines=[];
+  if(assumed) lines.push("Je pars sur le "+lowName+" (dis-moi si tu parlais d'un autre exercice).");
+  if(weeks&&weeks>=3){
+    lines.push("Rester "+weeks+" semaines au même poids, c'est un plateau classique : ton corps s'est habitué. On casse ça avec une progression en escalier, sans sauter d'étape.");
+  } else if(weeks){
+    lines.push("Après "+weeks+" semaine"+(weeks>1?"s":"")+", c'est normal de ne pas encore monter. Voici comment avancer proprement, en escalier.");
+  } else {
+    lines.push("Voici un plan simple et efficace pour les 4 prochaines semaines au "+lowName+".");
+  }
+  if(citedWeight&&!data.bw) lines.push("Je pars des "+frNum(baseWeight,baseWeight%1?1:0)+" kg que tu m'as donnés.");
+  else if(data.history.length&&!data.bw) lines.push("Je pars de ton poids actuel dans l'app : "+frNum(baseWeight,baseWeight%1?1:0)+" kg.");
+  lines.push("Le principe : d'abord tu ajoutes des répétitions au même poids, ensuite seulement tu montes le poids de 2,5 kg et tu redescends les répétitions.");
+  if(weeks&&weeks>=4&&!data.bw){
+    const deload=aideRoundHalf(baseWeight*0.92);
+    lines.push("Si tu te sens très fatigué, tu peux d'abord faire une semaine plus légère à "+frNum(deload,deload%1?1:0)+" kg (environ 8 % de moins), puis commencer le plan. C'est optionnel.");
+  }
+  lines.push("Règle simple : si tu rates la dernière série 2 séances de suite, redescends de 5 kg et repars de là. Et pour prendre du muscle, mange assez : "+(aideBodyWeight()?("environ "+Math.round(aideBodyWeight()*2)+" g de protéines par jour pour ton poids."):"vise environ 2 g de protéines par kilo de poids de corps et par jour."));
+  if(data.occurrences.length){
+    lines.push("Tu peux appliquer la semaine 1 directement dans ta page Séances avec le bouton ci-dessous. Rien ne change tant que tu ne touches pas le bouton.");
+  } else {
+    lines.push("Cet exercice n'est pas dans ton programme actuel, donc je ne peux pas l'appliquer automatiquement. Ajoute-le d'abord dans la page Séances si tu veux le suivre.");
+  }
+  return {text:lines.join("\n\n"),plan};
+}
+function aideProteinAnswer(){
+  const bw=aideBodyWeight();
+  if(!bw){
+    return {text:"Je ne connais pas encore ton poids : ajoute-le dans ton profil et je te donnerai le chiffre exact.\n\nEn attendant, la règle pour prendre du muscle : environ 2 g de protéines par kilo de poids de corps, chaque jour. Exemple, pas ton chiffre : à 60 kg, ça fait environ 120 g par jour."};
+  }
+  const grams=Math.round(bw*2);
+  return {text:"Pour ton poids ("+frNum(bw,1)+" kg) et ton objectif prendre du muscle, vise environ "+grams+" g de protéines par jour.\n\nPour y arriver sans te prendre la tête : une source de protéines à chaque repas (viande, poisson, œufs, yaourt grec, fromage blanc, lait, lentilles) + un goûter protéiné l'après-midi.\n\nCe n'est pas grave si un jour tu es un peu en dessous : c'est la moyenne sur la semaine qui compte."};
+}
+function aideRecoveryAnswer(){
+  const history=store.history.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const last=history[history.length-1];
+  if(!last){
+    return {text:"Je n'ai pas encore de séance enregistrée, donc je ne peux pas savoir quels muscles sont en repos. Après ta première séance terminée dans l'app, je pourrai te répondre précisément."};
+  }
+  const today=todayStr();
+  const since=daysBetween(last.date,today);
+  const muscles=[];
+  (last.exercises||[]).forEach(e=>{
+    if((e.setsDone||0)<1) return;
+    const m=muscleOf(e.name);
+    if(!muscles.includes(m)) muscles.push(m);
   });
-  root.appendChild(filtWrap);
-  const filtered=store.history.slice().reverse().filter(s=>{
-    if(histFilter==="all") return true;
-    if(histFilter==="libre") return s.free||s.day==="libre";
-    return s.day===histFilter;
+  const dayName=new Date(last.date+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
+  if(!muscles.length) return {text:"Ta dernière séance ("+dayName+") ne contient aucun exercice terminé, donc rien à récupérer de ce côté-là."};
+  if(since>=2){
+    return {text:"Ta dernière séance, c'était "+dayName+" : "+muscles.join(", ").toLowerCase()+". Ça fait "+since+" jours, donc ces muscles sont récupérés. Tu peux les retravailler."};
+  }
+  const reste=2-since;
+  return {text:"Ta dernière séance, c'était "+dayName+" : "+muscles.join(", ").toLowerCase()+". Laisse encore "+reste+" jour"+(reste>1?"s":"")+" de repos à ces muscles (environ 48 heures après la séance).\n\nEn attendant, tu peux travailler d'autres muscles, dormir assez et manger des protéines : c'est pendant le repos que le muscle se construit."};
+}
+function aideMuscleAnswer(){
+  const bw=aideBodyWeight();
+  const lines=[
+    "Pour prendre du muscle, il y a 4 choses qui comptent vraiment :",
+    "1. T'entraîner régulièrement et monter petit à petit (plus de répétitions, puis plus de poids). Demande-moi « quels poids les prochaines semaines ? » et je te fais le plan.",
+    "2. Manger un peu plus que ta faim, avec assez de protéines : "+(bw?("environ "+Math.round(bw*2)+" g par jour pour ton poids ("+frNum(bw,1)+" kg)."):"environ 2 g par kilo de poids de corps et par jour."),
+    "3. Dormir assez : c'est la nuit que le muscle se répare.",
+    "4. Laisser environ 48 heures de repos à chaque muscle avant de le retravailler."
+  ];
+  return {text:lines.join("\n\n")};
+}
+function aideHelpAnswer(){
+  return {text:"Je suis ton coach intégré : je réponds avec tes vraies données (programme, séances, poids), directement sur ton téléphone, sans IA et sans internet.\n\nJe sais faire :\n• Un plan de poids sur 4 semaines pour un exercice, et l'appliquer dans Séances si tu valides.\n• T'aider si tu stagnes sur un exercice.\n• Calculer tes protéines par jour.\n• Te dire quels muscles sont récupérés.\n• T'expliquer comment prendre du muscle.\n\nEssaie par exemple : « je suis à 68 kg au développé couché depuis 5 semaines »."};
+}
+function coachAnswer(raw){
+  const q=aideNorm(raw);
+  if(/proteine|nutrition|manger|alimentation|calorie|repas|gouter/.test(q)) return aideProteinAnswer();
+  if(/recuper|repos|fatigue|courbature|dormir|sommeil/.test(q)) return aideRecoveryAnswer();
+  if(/stagne|plateau|bloque|progresse plus|meme poids|n avance|avance plus/.test(q)) return aideProgressionAnswer(raw,q);
+  if(/prochain|plan|augment|progress|semaines|programme|quel poids|quels poids|combien.*kg|monter/.test(q)) return aideProgressionAnswer(raw,q);
+  if(aideFindExercise(q)&&/kg|semaine|poids|serie|repetition/.test(q)) return aideProgressionAnswer(raw,q);
+  if(/prendre du muscle|masse|grossir|objectif|muscle/.test(q)) return aideMuscleAnswer();
+  if(/bonjour|salut|aide|que sais|tu sais faire|quoi faire/.test(q)) return aideHelpAnswer();
+  return {text:"Je n'ai pas compris cette question, et je préfère te le dire plutôt que d'inventer.\n\n"+aideHelpAnswer().text};
+}
+function aideApplyPlan(plan){
+  const data=aideExerciseData(plan.exercise);
+  if(!data.occurrences.length){
+    aideMessages.push({role:"coach",text:"Je ne peux pas appliquer ce plan : le "+plan.exercise.toLowerCase()+" n'est pas dans ton programme actuel. Ajoute-le dans la page Séances, puis redemande-moi le plan."});
+    aideSave(); renderAide(); return;
+  }
+  const wk=plan.weeks[0];
+  const target=wk.weight!=null?(frNum(wk.weight,wk.weight%1?1:0)+" kg, "):"";
+  if(!confirm("Appliquer la semaine 1 dans Séances ?\n\n"+plan.exercise+" : "+target+wk.sets+" séries de "+wk.reps+" répétitions.\nTes autres exercices ne changent pas.")) return;
+  try{ localStorage.setItem(KEY+"-backup", JSON.stringify(store)); }catch(e){}
+  data.occurrences.forEach(({ex})=>{
+    ex.sets=wk.sets; ex.reps=wk.reps;
+    if(wk.weight!=null){
+      ex.weight=wk.weight;
+      if(!store.exos[ex.id]) store.exos[ex.id]={weight:wk.weight,done:[false,false,false],date:todayStr()};
+      else store.exos[ex.id].weight=wk.weight;
+    }
   });
-  const sum=h("p","hint"); sum.textContent=filtered.length+" séance"+(filtered.length>1?"s":"")+" affichée"+(filtered.length>1?"s":"");
-  root.appendChild(sum);
-  const histList=h("div","hist-list"); root.appendChild(histList);
-  filtered.forEach((sess,sessIdx)=>{
-    const item=h("div","card glass hist-item"); item.style.animationDelay=((sessIdx%6)*0.06)+"s";
-    const top=h("div","row");
-    const dayLabel=(sess.free||sess.day==="libre")?"Libre":(DAYS[sess.day]?DAYS[sess.day].label:sess.day);
-    top.appendChild(h("div","hist-date",fmtDateLong(sess.date)+" · "+dayLabel));
-    const parts=[];
-    if(sess.duration) parts.push(sess.duration+" min");
-    const setsDone=(sess.exercises||[]).reduce((a,e)=>a+(e.setsDone||0),0);
-    if(setsDone) parts.push(setsDone+" séries");
-    if(sess.difficulte) parts.push("diff "+sess.difficulte+"/5");
-    top.appendChild(h("div","hist-meta",parts.join(" · ")));
-    item.appendChild(top);
-    let open=false;
-    item.setAttribute("role","button"); item.tabIndex=0; item.setAttribute("aria-expanded","false");
-    item.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); item.click(); } };
-    item.onclick=()=>{
-      open=!open; item.classList.toggle("open",open); item.setAttribute("aria-expanded",open?"true":"false");
-      const det=item.querySelector(".sheet-detail"); if(det) det.remove();
-      if(open){
-        const detail=h("div","sheet-detail");
-        (sess.exercises||[]).forEach(e=>{
-          const line=h("div","ex-line");
-          line.appendChild(h("span",null,e.name));
-          line.appendChild(h("span","hist-meta", e.weight!=null?`${e.setsDone}/${e.sets} × ${e.reps} @ ${e.weight} kg`:`${e.setsDone}/${e.sets} × ${e.reps}`));
-          detail.appendChild(line);
+  store.coachPlan={exercise:plan.exercise,weeks:plan.weeks,appliedAt:todayStr(),currentWeek:1};
+  save(true);
+  aideMessages.push({role:"coach",text:"C'est appliqué dans ta page Séances : "+plan.exercise.toLowerCase()+" à "+target+wk.sets+" séries de "+wk.reps+" répétitions pour cette semaine.\n\nQuand tu valides toutes les séries, passe à la semaine 2 du plan, et ainsi de suite. Une copie de sauvegarde de tes données a été gardée avant le changement."});
+  aideSave(); toast("Plan appliqué dans Séances"); renderAide();
+}
+
+/* ===== Glyph Mound Voice Input (@kedhareswer, 21st.dev) =====
+   Portage fidèle du composant React d'origine en vanilla JS/canvas :
+   même timeline, mêmes phases, monticule de glyphes, particules, glow.
+   Adaptations : bordures carrées (brutaliste), textes français, variante
+   « glyph » seule, pas de boucle autoplay (la phrase est la vraie question
+   de Victor, onTranscript envoie au coach), écoute réelle via Web Speech
+   quand disponible. */
+const GM_T = {
+  firstWord: 1.4,
+  perWord: 0.3,
+  flight: 0.62,
+  resolve: 0.5,
+  thinkAfter: 0.3,
+  think: 2.3,
+  hold: 3.1,
+  clearStagger: 0.02,
+  clearDur: 0.4,
+  emptyGap: 0.45,
+  restBeforeTap: 1.0,
+};
+function gmClearSpan(words){ return (words - 1) * GM_T.clearStagger + GM_T.clearDur; }
+function gmMakeTimeline(words, tap, preClear){
+  /* Adaptation questions longues : au-delà de 28 mots, l'intervalle se
+     resserre pour garder la même durée totale d'apparition. */
+  const step = words > 28 ? (27 * GM_T.perWord) / (words - 1) : GM_T.perWord;
+  const spawns = Array.from({length: words}, (_, i) => tap + GM_T.firstWord + i * step);
+  const last = spawns[spawns.length - 1] ?? tap + GM_T.firstWord;
+  const think = last + GM_T.thinkAfter;
+  const done = think + GM_T.think;
+  const clear = Infinity; /* pas de boucle : le texte reste affiché */
+  const placeholder = clear + gmClearSpan(words) + GM_T.emptyGap;
+  return {preClear, tap, spawns, fall: think - 0.9, think, done, clear, placeholder, next: placeholder + GM_T.restBeforeTap};
+}
+function gmPhaseAt(tl, t){
+  if (t < tl.tap) return tl.preClear ? "clearing" : "idle";
+  if (t < tl.think) return "listening";
+  if (t < tl.done) return "thinking";
+  if (t < tl.clear) return "done";
+  if (t < tl.placeholder) return "clearing";
+  return "idle";
+}
+/* Resserrer les mots restants en rafale rapide (second tap = stop). */
+function gmStopEarly(tl, t){
+  if (t < tl.tap || t >= tl.think) return tl;
+  const spawns = tl.spawns.map((s, i) => {
+    if (s <= t) return s;
+    const k = tl.spawns.slice(0, i).filter(x => x > t).length;
+    return t + 0.05 + k * 0.07;
+  });
+  const last = spawns[spawns.length - 1];
+  const think = Math.max(t + 0.05, last + 0.15);
+  const done = think + GM_T.think;
+  const clear = Infinity;
+  const placeholder = clear + gmClearSpan(spawns.length) + GM_T.emptyGap;
+  return {...tl, spawns, fall: Math.min(tl.fall, t), think, done, clear, placeholder, next: placeholder + GM_T.restBeforeTap};
+}
+const gmHn = (a, b, c) => {
+  const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
+  return s - Math.floor(s);
+};
+const gmClamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+const gmSmooth = v => { const x = gmClamp01(v); return x * x * (3 - 2 * x); };
+const GM_TIER_FAINT = ".,:;~-=+'";
+const GM_TIER_LOW = "()/|1?ijltfrxvnuczj";
+const GM_TIER_MID = "JUYXCLQ0Zmwqpdbkhao";
+const GM_TIER_HIGH = "*#%&8$BMW@";
+function gmPickChar(v){
+  const tier = v < 0.12 ? GM_TIER_FAINT : v < 0.38 ? GM_TIER_LOW : v < 0.62 ? GM_TIER_MID : GM_TIER_HIGH;
+  return tier[(Math.random() * tier.length) | 0];
+}
+function gmSplitPhrase(phrase){
+  return String(phrase || "").trim().split(/[ \t\r\n]+/).filter(Boolean);
+}
+
+/* Moteur singleton : survit aux re-rendus de la page Aide (l'horloge se
+   met en pause hors écran, comme l'original). */
+const GM = {
+  clock: 0, tl: null, t0: 0, spawned: 0, particles: [], chars: [],
+  phase: "idle", seconds: -1, reported: false, reduced: false,
+  phrase: "", words: [], pendingWords: null, onTranscript: null,
+  hold: false, holdStart: 0, holdEnv: 0, statusText: "0:00",
+  refs: null, raf: 0, last: 0, frame: 0, visible: true, w: 0, h: 0, dpr: 1,
+  io: null, ro: null,
+};
+function gmBuildWords(){
+  const r = GM.refs; if (!r) return;
+  r.wordsEl.innerHTML = "";
+  r.wordEls = GM.words.map((wd, i) => {
+    if (i > 0) r.wordsEl.appendChild(document.createTextNode(" "));
+    const sp = document.createElement("span");
+    sp.textContent = wd;
+    r.wordsEl.appendChild(sp);
+    return sp;
+  });
+}
+function gmSyncPhaseUI(){
+  const r = GM.refs; if (!r) return;
+  const ph = GM.phase;
+  const live = ph === "listening" || ph === "thinking";
+  r.statusEl.classList.toggle("live", live);
+  r.statusEl.setAttribute("aria-hidden", String(!live));
+  r.dotEl.classList.toggle("pulse", ph === "thinking");
+  r.iconMic.classList.toggle("on", !live);
+  r.iconStop.classList.toggle("on", ph === "listening");
+  r.iconThink.classList.toggle("on", ph === "thinking");
+  r.btn.setAttribute("aria-label",
+    ph === "listening" ? "Arrêter la dictée" :
+    ph === "thinking" ? "Transcription en cours" : "Commencer la dictée");
+  r.idleEl.setAttribute("aria-hidden", String(ph !== "idle"));
+}
+function gmBegin(words, preClear, tap, onTranscript){
+  GM.t0 = GM.clock;
+  GM.tl = gmMakeTimeline(words.length, tap, preClear);
+  GM.spawned = 0;
+  GM.particles = [];
+  GM.reported = false;
+  GM.seconds = -1;
+  GM.statusText = "0:00";
+  GM.onTranscript = onTranscript || null;
+  if (preClear){
+    /* Les anciens mots s'effacent d'abord, les nouveaux arrivent au tap. */
+    GM.pendingWords = words;
+  } else {
+    GM.words = words;
+    GM.pendingWords = null;
+    gmBuildWords();
+  }
+  GM.hold = false;
+}
+/* Démarre une « prise » fidèle avec la vraie question comme phrase. */
+function gmStartTake(phrase, onTranscript, opts){
+  const words = gmSplitPhrase(phrase);
+  if (!words.length) return;
+  GM.phrase = phrase;
+  const t = GM.tl ? GM.clock - GM.t0 : 0;
+  const p = GM.tl ? gmPhaseAt(GM.tl, t) : "idle";
+  const hasText = (p === "done" || p === "clearing") && GM.words.length > 0;
+  const tap = (opts && typeof opts.tap === "number") ? opts.tap
+    : hasText ? gmClearSpan(GM.words.length) + 0.25 : 0.12;
+  gmBegin(words, hasText, tap, onTranscript);
+  gmEnsureLoop();
+}
+/* Écoute réelle (Web Speech) : le monticule monte pendant que Victor
+   parle ; la prise fidèle démarre quand la transcription arrive. */
+function gmBeginHold(){
+  GM.hold = true;
+  GM.holdStart = GM.clock;
+  GM.holdEnv = 0;
+  GM.tl = null;
+  GM.phase = "listening";
+  GM.seconds = -1;
+  gmSyncPhaseUI();
+  gmEnsureLoop();
+}
+function gmCancelHold(){
+  GM.hold = false;
+  GM.phase = GM.words.length ? "done" : "idle";
+  gmSyncPhaseUI();
+}
+function gmPressStopEarly(){
+  if (!GM.tl) return;
+  const t = GM.clock - GM.t0;
+  if (gmPhaseAt(GM.tl, t) === "listening") GM.tl = gmStopEarly(GM.tl, t);
+}
+function gmMoundCentre(t){
+  return GM.w * (0.52 + 0.035 * Math.sin(t * 0.9) + 0.02 * Math.sin(t * 2.3 + 1));
+}
+function gmShape(x, t, still){
+  const w = GM.w;
+  const c = still ? w * 0.52 : gmMoundCentre(t);
+  const dx = Math.abs(x - c) / (w * 0.33);
+  const tri = dx < 1 ? Math.pow(1 - dx, 1.15) : 0;
+  const gau = Math.exp(-Math.pow((x - c) / (w * 0.15), 2));
+  const so = still ? w * 0.08 : w * 0.1 * Math.sin(t * 1.3 + 1);
+  const sec = 0.3 * Math.exp(-Math.pow((x - c - so) / (w * 0.06), 2));
+  const so2 = still ? -w * 0.12 : -w * 0.14 * Math.sin(t * 0.7 + 2);
+  const third = still ? 0 : 0.22 * Math.max(0, Math.sin(t * 1.9)) * Math.exp(-Math.pow((x - c - so2) / (w * 0.05), 2));
+  const loud = still
+    ? 1
+    : 0.7 + 0.22 * (0.5 + 0.5 * Math.sin(t * 8.3)) * (0.5 + 0.5 * Math.sin(t * 2.9 + 1)) + 0.08 * Math.sin(t * 11.3 + x * 0.035);
+  return ((0.6 * tri + 0.4 * gau + sec + third) / 1.05) * loud;
+}
+function gmResize(){
+  const r = GM.refs; if (!r) return;
+  const rect = r.card.getBoundingClientRect();
+  GM.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  GM.w = rect.width; GM.h = rect.height;
+  r.canvas.width = Math.round(GM.w * GM.dpr);
+  r.canvas.height = Math.round(GM.h * GM.dpr);
+  r.canvas.style.width = GM.w + "px";
+  r.canvas.style.height = GM.h + "px";
+}
+function gmTick(now){
+  GM.raf = requestAnimationFrame(gmTick);
+  const r = GM.refs;
+  if (!r || !r.card.isConnected){ GM.raf = 0; return; }
+  const dt = Math.min(0.05, (now - GM.last) / 1000);
+  GM.last = now;
+  if (!GM.visible || document.hidden) return;
+  GM.clock += dt;
+  GM.frame++;
+  const ctx = r.ctx, w = GM.w, h = GM.h, dpr = GM.dpr;
+
+  const tl = GM.tl;
+  const t = GM.clock - GM.t0;
+
+  /* Bascule vers les nouveaux mots à la fin de l'effacement. */
+  if (GM.pendingWords && tl && t >= tl.tap){
+    GM.words = GM.pendingWords;
+    GM.pendingWords = null;
+    gmBuildWords();
+  }
+
+  const ph = GM.hold ? "listening" : tl ? gmPhaseAt(tl, t) : "idle";
+  if (ph !== GM.phase){
+    GM.phase = ph;
+    gmSyncPhaseUI();
+    if (ph === "done" && !GM.reported){
+      GM.reported = true;
+      const cb = GM.onTranscript;
+      GM.onTranscript = null;
+      if (cb){ cb(GM.phrase); return; } /* le callback re-rend la page */
+    }
+  }
+  const secs = GM.hold
+    ? Math.floor(Math.max(0, GM.clock - GM.holdStart))
+    : tl && ph === "listening" ? Math.floor(Math.max(0, t - tl.tap)) : 0;
+  if (secs !== GM.seconds){
+    GM.seconds = secs;
+    if (ph === "listening") GM.statusText = "0:" + String(Math.min(59, secs)).padStart(2, "0");
+  }
+  if (ph === "thinking") GM.statusText = "réflexion";
+  if (r.statusTextEl.textContent !== GM.statusText) r.statusTextEl.textContent = GM.statusText;
+
+  const reduced = GM.reduced;
+  const ws = GM.words;
+
+  /* ---- DOM : placeholders, mots, appui bouton ---- */
+  const idleOp = GM.hold ? 0
+    : !tl ? 1
+    : t < tl.tap
+      ? tl.preClear ? 0 : 1 - gmSmooth((t - (tl.tap - 0.12)) / 0.12)
+      : gmSmooth((t - tl.placeholder) / 0.4);
+  const firstSpawn = tl ? (tl.spawns[0] ?? tl.think) : 0;
+  const listenOp = GM.hold ? gmSmooth((GM.clock - GM.holdStart - 0.12) / 0.15)
+    : tl && t >= tl.tap && t < tl.think + 0.3
+      ? gmSmooth((t - tl.tap - 0.12) / 0.15) * (1 - gmSmooth((t - firstSpawn - 0.05) / 0.3))
+      : 0;
+  r.idleEl.style.opacity = String(idleOp);
+  r.listenEl.style.opacity = String(listenOp);
+
+  for (let i = 0; i < ws.length; i++){
+    const el = r.wordEls[i];
+    if (!el) continue;
+    let op = 0, blur = 0, lift = 0;
+    if (tl){
+      if (t < tl.tap){
+        if (tl.preClear){
+          const c = gmClamp01((t - i * GM_T.clearStagger) / GM_T.clearDur);
+          op = 1 - c;
+          blur = 6 * c;
+        }
+      } else if (t >= tl.clear){
+        const c = gmClamp01((t - tl.clear - i * GM_T.clearStagger) / GM_T.clearDur);
+        op = 1 - gmSmooth(c);
+        blur = 6 * c;
+        lift = -3 * gmSmooth(c);
+      } else {
+        const land = tl.spawns[i] + (reduced ? 0 : GM_T.flight);
+        const p = gmClamp01((t - land + 0.1) / GM_T.resolve);
+        op = reduced ? gmSmooth(p * 2) : p <= 0 ? 0 : 0.3 + 0.7 * gmSmooth(p);
+        blur = reduced ? 0 : 7 * (1 - gmSmooth(p));
+      }
+    } else if (!GM.hold && GM.phase === "done"){
+      op = 1;
+    }
+    el.style.opacity = op.toFixed(3);
+    el.style.filter = blur > 0.05 ? "blur(" + blur.toFixed(2) + "px)" : "none";
+    el.style.transform = lift < -0.05 ? "translateY(" + lift.toFixed(2) + "px)" : "";
+  }
+
+  if (tl && !reduced){
+    const k = Math.exp(-Math.pow((t - tl.tap) / 0.07, 2));
+    r.btn.style.transform = k > 0.01 ? "scale(" + (1 - 0.08 * k).toFixed(3) + ")" : "";
+  }
+
+  /* ---- Canvas ---- */
+  if (!ctx || w === 0) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  let env = 0;
+  if (GM.hold){
+    GM.holdEnv = gmSmooth((GM.clock - GM.holdStart - 0.05) / 1.0);
+    env = GM.holdEnv;
+  } else if (tl){
+    if (t >= tl.tap && t < tl.done)
+      env = gmSmooth((t - tl.tap - 0.05) / 1.0) * (1 - 0.76 * gmSmooth((t - tl.fall) / 1.1));
+    else if (t >= tl.done) env = 0.24 * (1 - gmSmooth((t - tl.done) / 0.6));
+  }
+  if (env <= 0.005 && !GM.particles.length) return;
+
+  const col = "244,244,244"; /* carte toujours noire : grains toujours blancs */
+  const still = reduced;
+  const base = h - 6;
+  const tt = GM.hold ? GM.clock : t;
+
+  if (env > 0.005){
+    const cw = 5.0, rh = 7.6;
+    const cols = Math.floor((w - 8) / cw);
+    const x0 = (w - cols * cw) / 2;
+    const rows = 12;
+    if (GM.chars.length !== cols * rows) GM.chars = new Array(cols * rows).fill("");
+    ctx.font = "500 7.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const c = still ? w * 0.52 : gmMoundCentre(tt);
+    for (let ci = 0; ci < cols; ci++){
+      const x = x0 + (ci + 0.5) * cw;
+      const hp = env * 62 * gmShape(x, tt, still);
+      const floor = env * Math.exp(-Math.pow((x - c) / (w * 0.33), 8));
+      for (let row = 0; row < rows; row++){
+        const yc = row * rh + rh / 2;
+        const d = hp - yc;
+        let lv = d > 0 ? gmClamp01(d / (30 * Math.max(0.45, env)) + 0.3) : -1;
+        if (row === 0 && floor > 0.2) lv = Math.max(lv, 0.18 + 0.3 * floor);
+        let alpha;
+        if (lv < 0){
+          if (d < -14 || still || Math.abs(x - c) > w * 0.34) continue;
+          const idx = ci * rows + row;
+          const seed = Math.sin(idx * 12.9898 + Math.floor(tt * 9) * 78.233) * 43758.5453;
+          if (seed - Math.floor(seed) > 0.1 * env) continue;
+          lv = 0.05;
+          alpha = 0.32 * env;
+        } else {
+          const n = still ? 0.7 : gmHn(ci, row, Math.floor(tt * 12));
+          if (row > 0 && n < 0.1 * (1 - lv)) continue;
+          lv = gmClamp01(lv * (0.75 + 0.4 * n));
+          alpha = (0.22 + 0.78 * lv) * Math.min(1, env * 3);
+        }
+        const idx = ci * rows + row;
+        if (!GM.chars[idx] || (!still && Math.random() < 0.32)) GM.chars[idx] = gmPickChar(lv);
+        ctx.fillStyle = "rgba(" + col + "," + alpha.toFixed(3) + ")";
+        ctx.fillText(GM.chars[idx], x, base - yc + 2);
+      }
+    }
+  }
+
+  /* ---- Particules : du monticule vers chaque mot ---- */
+  if (!reduced && tl && !GM.hold){
+    while (GM.spawned < ws.length && t >= tl.spawns[GM.spawned]){
+      const i = GM.spawned++;
+      const el = r.wordEls[i];
+      if (!el) continue;
+      const cr = r.card.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const tx = rect.left - cr.left;
+      const ty = rect.top - cr.top + rect.height / 2;
+      const n = Math.min(30, 14 + Math.round(ws[i].length * 2));
+      const c = gmMoundCentre(t);
+      for (let k = 0; k < n; k++){
+        const sx = c + (Math.random() - 0.5) * w * 0.13;
+        const sy = base - env * 62 * gmShape(sx, t, false) + 4;
+        const x1 = tx + Math.random() * rect.width;
+        const y1 = ty + (Math.random() - 0.5) * rect.height * 0.7;
+        GM.particles.push({
+          word: i,
+          born: tl.spawns[i] + Math.random() * 0.3,
+          dur: 0.42 + Math.random() * 0.22,
+          x0: sx, y0: sy,
+          cx: (sx + x1) / 2 + (Math.random() - 0.3) * 50,
+          cy: Math.min(sy, y1) - 6 - Math.random() * 26,
+          x1, y1,
+          size: 1.5 + Math.random() * 1.1,
         });
-        if(sess.note){ const n=h("p","hint"); n.textContent="Note : "+sess.note; detail.appendChild(n); }
-        item.appendChild(detail);
+      }
+    }
+    const at = (p, u) => {
+      const q = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const a = 1 - q;
+      return [a * a * p.x0 + 2 * a * q * p.cx + q * q * p.x1,
+              a * a * p.y0 + 2 * a * q * p.cy + q * q * p.y1];
+    };
+    const keep = [];
+    for (const p of GM.particles){
+      const age = t - p.born;
+      if (age < 0){ keep.push(p); continue; }
+      const u = age / p.dur;
+      if (u > 1.45) continue;
+      keep.push(p);
+      const fade = u <= 1 ? 1 : 1 - (u - 1) / 0.45;
+      const pos = at(p, Math.min(1, u));
+      const x = pos[0], y = pos[1];
+      const jx = u > 1 ? (Math.random() - 0.5) * 1.6 : 0;
+      const jy = u > 1 ? (Math.random() - 0.5) * 1.6 : 0;
+      if (u > 0.04 && u < 1){
+        const bp = at(p, Math.max(0, u - 0.07));
+        const g = ctx.createLinearGradient(bp[0], bp[1], x, y);
+        g.addColorStop(0, "rgba(" + col + ",0)");
+        g.addColorStop(1, "rgba(" + col + "," + (0.4 * fade).toFixed(3) + ")");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = p.size * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(bp[0], bp[1]);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(" + col + "," + (0.95 * fade).toFixed(3) + ")";
+      ctx.fillRect(x + jx - p.size / 2, y + jy - p.size / 2, p.size, p.size);
+    }
+    GM.particles = keep;
+  }
+
+  /* ---- Glow : copie floutée du canvas par-dessus ---- */
+  if ("filter" in ctx){
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.7;
+    ctx.filter = "blur(" + (3 * dpr).toFixed(1) + "px)";
+    ctx.drawImage(r.canvas, 0, 0);
+    ctx.restore();
+  }
+}
+function gmEnsureLoop(){
+  if (!GM.raf && GM.refs){
+    GM.last = performance.now();
+    GM.raf = requestAnimationFrame(gmTick);
+  }
+}
+function gmBind(refs){
+  GM.refs = refs;
+  refs.ctx = refs.canvas.getContext("2d");
+  const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  GM.reduced = !!(mq && mq.matches);
+  if (mq && mq.addEventListener) mq.addEventListener("change", () => { GM.reduced = mq.matches; });
+  gmBuildWords();
+  gmSyncPhaseUI();
+  gmResize();
+  if (GM.io) GM.io.disconnect();
+  GM.visible = true;
+  if (window.IntersectionObserver){
+    GM.io = new IntersectionObserver(entries => { GM.visible = entries[0].isIntersecting; });
+    GM.io.observe(refs.card);
+  }
+  if (GM.ro) GM.ro.disconnect();
+  if (window.ResizeObserver){
+    GM.ro = new ResizeObserver(gmResize);
+    GM.ro.observe(refs.card);
+  }
+  gmEnsureLoop();
+}
+
+/* ===== Intégration coach : la phrase du Glyph Mound est la vraie question.
+   onTranscript (fin de la prise, phase « done ») envoie au coach. ===== */
+let aideRecognition = null;
+function aideDeliver(text){
+  const answer = coachAnswer(text);
+  aideMessages.push({role: "me", text: text.slice(0, 1000)});
+  aideMessages.push({role: "coach", text: answer.text, plan: answer.plan || null});
+  aideThinking = false;
+  aideSave();
+  renderAide();
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const msgs = document.getElementById("aide-messages");
+  if (msgs && msgs.lastElementChild)
+    msgs.lastElementChild.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "nearest"});
+}
+function aideAsk(rawText){
+  const text = String(rawText || "").trim();
+  if (!text || aideThinking || aideListening) return;
+  aideThinking = true;
+  aideDraft = "";
+  renderAide();
+  const card = document.querySelector(".gm-card");
+  if (card) card.scrollIntoView({behavior: "smooth", block: "nearest"});
+  gmStartTake(text, () => aideDeliver(text));
+}
+/* Appui sur le bouton micro du Glyph Mound (comportement d'origine :
+   listening → stopEarly, thinking → ignoré, sinon nouvelle prise). */
+function aideMicPress(){
+  const ph = GM.phase;
+  if (ph === "thinking") return;
+  if (ph === "listening"){
+    if (aideRecognition){ try{ aideRecognition.stop(); }catch(e){} }
+    else gmPressStopEarly();
+    return;
+  }
+  if (aideThinking) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    const input = document.getElementById("aide-input");
+    const text = input ? input.value.trim() : "";
+    if (text){ aideAsk(text); return; }
+    toast("Dictée indisponible sur ce navigateur : écris ta question");
+    if (input) input.focus();
+    return;
+  }
+  try{
+    const rec = new SR();
+    rec.lang = "fr-FR";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    aideRecognition = rec;
+    aideListening = true;
+    gmBeginHold();
+    let finalText = "";
+    rec.onresult = e => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++){
+        const tr = e.results[i][0] ? e.results[i][0].transcript : "";
+        if (e.results[i].isFinal) finalText += tr;
+        else interim += tr;
+      }
+      const input = document.getElementById("aide-input");
+      if (input && (interim || finalText)) input.value = (finalText + interim).trim();
+      aideDraft = (finalText + interim).trim();
+    };
+    rec.onerror = () => {
+      if (!finalText.trim()){
+        aideListening = false;
+        aideRecognition = null;
+        gmCancelHold();
+        toast("Dictée indisponible");
       }
     };
-    histList.appendChild(item);
+    rec.onend = () => {
+      aideRecognition = null;
+      aideListening = false;
+      const text = finalText.trim();
+      if (text){
+        /* La transcription devient la phrase de la prise fidèle ;
+           le monticule est déjà levé, premier mot à ~0,5 s. */
+        aideThinking = true;
+        aideDraft = "";
+        const input = document.getElementById("aide-input");
+        if (input) input.value = "";
+        gmStartTake(text, () => aideDeliver(text), {tap: -0.9});
+      } else if (GM.hold){
+        gmCancelHold();
+      }
+    };
+    rec.start();
+  }catch(e){
+    aideListening = false;
+    aideRecognition = null;
+    gmCancelHold();
+    toast("Dictée indisponible");
+  }
+}
+function aideGlyphCard(){
+  const card = h("div", "gm-card");
+  const textBox = h("div", "gm-text");
+  textBox.setAttribute("aria-live", "polite");
+  const idleEl = h("span", "gm-idle", "Appuie sur le micro et parle");
+  const listenEl = h("span", "gm-listen", "Écoute…");
+  listenEl.setAttribute("aria-hidden", "true");
+  listenEl.style.opacity = "0";
+  const wordsEl = h("p", "gm-words");
+  textBox.appendChild(idleEl);
+  textBox.appendChild(listenEl);
+  textBox.appendChild(wordsEl);
+  card.appendChild(textBox);
+
+  const canvas = h("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  card.appendChild(canvas);
+
+  const statusEl = h("div", "gm-status");
+  statusEl.setAttribute("aria-hidden", "true");
+  const dotEl = h("span", "gm-dot");
+  const statusTextEl = h("span", null, "0:00");
+  statusEl.appendChild(dotEl);
+  statusEl.appendChild(statusTextEl);
+  card.appendChild(statusEl);
+
+  const btn = h("button", "gm-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Commencer la dictée");
+  const iconMic = h("span", "gm-icon on");
+  iconMic.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>';
+  const iconStop = h("span", "gm-icon");
+  iconStop.appendChild(h("span", "gm-stop-sq"));
+  const iconThink = h("span", "gm-icon");
+  const dots = h("span", "gm-think-dots");
+  dots.appendChild(h("span")); dots.appendChild(h("span")); dots.appendChild(h("span"));
+  iconThink.appendChild(dots);
+  btn.appendChild(iconMic);
+  btn.appendChild(iconStop);
+  btn.appendChild(iconThink);
+  btn.onclick = aideMicPress;
+  card.appendChild(btn);
+
+  return {card, canvas, idleEl, listenEl, wordsEl, wordEls: [], statusEl, dotEl, statusTextEl, btn, iconMic, iconStop, iconThink};
+}
+
+function renderAide(){
+  const root=document.getElementById("view-aide"); root.innerHTML="";
+  if(!aideMessages.length){
+    aideMessages.push({role:"coach",text:"Salut ! Je suis ton coach intégré. Je réponds avec tes vraies données, directement sur ton téléphone : pas d'IA, pas d'internet, pas de clé.\n\nDemande-moi un plan de poids, tes protéines, ou si tes muscles sont récupérés."});
+    aideSave();
+  }
+  const intro=h("p","aide-intro");
+  intro.appendChild(document.createTextNode("Coach muscu "));
+  intro.appendChild(h("b",null,"gratuit et local"));
+  intro.appendChild(document.createTextNode(" : il lit ton programme, tes séances et ton poids pour te répondre en phrases claires."));
+  root.appendChild(intro);
+
+  const gmRefs=aideGlyphCard();
+  root.appendChild(gmRefs.card);
+
+  const chips=h("div","aide-chips");
+  ["Je stagne sur un exercice","Quels poids les prochaines semaines ?","Combien de protéines ?","Suis-je récupéré ?","Comment prendre du muscle ?"].forEach(q=>{
+    const b=h("button","aide-chip",q); b.type="button";
+    b.onclick=()=>aideAsk(q);
+    chips.appendChild(b);
   });
+  root.appendChild(chips);
+
+  const msgs=h("div"); msgs.id="aide-messages";
+  msgs.setAttribute("aria-live","polite");
+  aideMessages.forEach((m,idx)=>{
+    const wrap=h("div","aide-msg "+(m.role==="me"?"me":"coach"));
+    wrap.style.animationDelay=Math.min(idx,6)*0.05+"s";
+    wrap.appendChild(h("p","who",m.role==="me"?"Toi":"Coach"));
+    wrap.appendChild(document.createTextNode(m.text));
+    if(m.plan&&Array.isArray(m.plan.weeks)){
+      const planBox=h("div","aide-plan");
+      planBox.setAttribute("aria-label","Plan sur 4 semaines pour "+m.plan.exercise);
+      m.plan.weeks.forEach(wk=>{
+        const row=h("div","row");
+        row.appendChild(h("span",null,wk.label));
+        row.appendChild(h("b",null,(wk.weight!=null?frNum(wk.weight,wk.weight%1?1:0)+" kg · ":"")+wk.sets+" × "+wk.reps));
+        planBox.appendChild(row);
+      });
+      wrap.appendChild(planBox);
+      const apply=h("button","btn aide-apply","Appliquer dans Séances");
+      apply.type="button";
+      apply.onclick=()=>aideApplyPlan(m.plan);
+      wrap.appendChild(apply);
+    }
+    msgs.appendChild(wrap);
+  });
+  if(aideThinking){
+    const wrap=h("div","aide-msg coach");
+    wrap.appendChild(h("p","who","Coach"));
+    wrap.appendChild(document.createTextNode("Je réfléchis…"));
+    msgs.appendChild(wrap);
+  }
+  root.appendChild(msgs);
+
+  const form=h("form","aide-form");
+  const label=h("label",null,"Ta question muscu"); label.htmlFor="aide-input";
+  form.appendChild(label);
+  const input=h("input"); input.id="aide-input"; input.type="text";
+  input.placeholder="Ex. : je suis à 68 kg au développé couché depuis 5 semaines";
+  input.value=aideDraft;
+  input.setAttribute("autocomplete","off");
+  input.oninput=()=>{ aideDraft=input.value; };
+  form.appendChild(input);
+
+  const ok=h("button",null,"OK"); ok.type="submit";
+  form.appendChild(ok);
+  form.onsubmit=e=>{ e.preventDefault(); aideAsk(input.value); };
+  root.appendChild(form);
+
+  gmBind(gmRefs);
 }
 
 function renderProfil(){
@@ -1435,7 +2330,8 @@ document.addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",()=>{
   const parts=location.hash.replace("#","").split("/");
-  if(VIEW_ORDER.includes(parts[0])) currentView=parts[0];
+  if(parts[0]==="historique"){ currentView="aide"; history.replaceState(null,"","#aide"); }
+  else if(VIEW_ORDER.includes(parts[0])) currentView=parts[0];
   if(DAY_ORDER.includes(parts[1])) currentDay=parts[1];
   render();
 });
