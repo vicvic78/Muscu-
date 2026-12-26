@@ -596,6 +596,28 @@ body[data-view="seances"] .sub{display:none}
 .se-bottom{margin-top:34px}
 .se-finish{margin-top:21px}
 @media (max-width:380px){.se-time{font-size:28px}.se-name{font-size:18px}}
+
+/* ===== Aide validée Victor (2026-12-26 soir) : titre énorme, grille coach/
+   question, saisie Glyph collée en bas, questions de base au focus ===== */
+body[data-view="aide"] header{border-bottom:none;padding-bottom:0}
+body[data-view="aide"] header h1{font-size:min(52px,13vw);letter-spacing:2px;line-height:1;white-space:nowrap}
+body[data-view="aide"] .sub{display:none}
+.ai-grid{display:grid;grid-template-columns:38.2% 61.8%;gap:0;align-items:stretch;margin-top:21px}
+.ai-left{padding-right:13px;color:#888;font-size:11px;line-height:1.7;min-width:0}
+.ai-coach{color:var(--text);font-size:16px;font-weight:700;margin:0}
+.ai-left p{margin:0}
+.ai-question{border-left:1px solid #333;border-top:1px solid #333;padding:13px 0 0 13px;min-width:0}
+.ai-lbl{color:var(--muted);font-size:12px;letter-spacing:.06em;margin:0}
+.ai-q{font-size:18px;font-weight:700;line-height:1.35;margin:6px 0 0;overflow-wrap:anywhere}
+#view-aide{padding-bottom:330px}
+#aide-messages{border-top:1px solid #333;margin-top:34px;padding-top:21px}
+.aide-msg{font-size:15px;line-height:1.7}
+.aide-dock{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:520px;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:9998;background:var(--bg);border-top:1px solid #333;padding:13px 21px 13px}
+.aide-dock .gm-card{margin-bottom:13px}
+.aide-dock .aide-form{margin-top:0}
+.aide-dock .aide-chips{display:none;margin-bottom:13px}
+.aide-dock.chips-on .aide-chips{display:flex}
+@media (max-width:520px){.aide-dock{padding-left:13px;padding-right:13px}}
 </style>
 
 <body data-theme="brutaliste">
@@ -2162,8 +2184,6 @@ function aideAsk(rawText){
   aideThinking = true;
   aideDraft = "";
   renderAide();
-  const card = document.querySelector(".gm-card");
-  if (card) card.scrollIntoView({behavior: "smooth", block: "nearest"});
   gmStartTake(text, () => aideDeliver(text));
 }
 /* Appui sur le bouton micro du Glyph Mound (comportement d'origine :
@@ -2290,22 +2310,20 @@ function renderAide(){
     aideMessages.push({role:"coach",text:"Salut ! Je suis ton coach intégré. Je réponds avec tes vraies données, directement sur ton téléphone : pas d'IA, pas d'internet, pas de clé.\n\nDemande-moi un plan de poids, tes protéines, ou si tes muscles sont récupérés."});
     aideSave();
   }
-  const intro=h("p","aide-intro");
-  intro.appendChild(document.createTextNode("Coach muscu "));
-  intro.appendChild(h("b",null,"gratuit et local"));
-  intro.appendChild(document.createTextNode(" : il lit ton programme, tes séances et ton poids pour te répondre en phrases claires."));
-  root.appendChild(intro);
+  /* Grille validée : coach à gauche, dernière question à droite. */
+  const grid=h("div","ai-grid");
+  const left=h("div","ai-left");
+  left.appendChild(h("p","ai-coach","coach"));
+  left.appendChild(h("p",null,"local · gratuit"));
+  grid.appendChild(left);
+  const qBox=h("div","ai-question");
+  qBox.appendChild(h("p","ai-lbl","QUESTION"));
+  const lastQ=[...aideMessages].reverse().find(m=>m.role==="me");
+  qBox.appendChild(h("p","ai-q",lastQ?lastQ.text:"Pose ta première question"));
+  grid.appendChild(qBox);
+  root.appendChild(grid);
 
   const gmRefs=aideGlyphCard();
-  root.appendChild(gmRefs.card);
-
-  const chips=h("div","aide-chips");
-  ["Je stagne sur un exercice","Quels poids les prochaines semaines ?","Combien de protéines ?","Suis-je récupéré ?","Comment prendre du muscle ?"].forEach(q=>{
-    const b=h("button","aide-chip",q); b.type="button";
-    b.onclick=()=>aideAsk(q);
-    chips.appendChild(b);
-  });
-  root.appendChild(chips);
 
   const msgs=h("div"); msgs.id="aide-messages";
   msgs.setAttribute("aria-live","polite");
@@ -2339,21 +2357,38 @@ function renderAide(){
   }
   root.appendChild(msgs);
 
+  /* Saisie collée en bas tout le temps (demande Victor) : questions de
+     base au focus/micro, Glyph Mound fidèle, champ + OK, au-dessus de la nav. */
+  const dock=h("div","aide-dock");
+  const chips=h("div","aide-chips");
+  ["Je stagne, je fais quoi ?","Combien de protéines ?","Mes muscles sont récupérés ?","Comment prendre du muscle ?"].forEach(q=>{
+    const b=h("button","aide-chip",q); b.type="button";
+    b.onclick=()=>{ dock.classList.remove("chips-on"); aideAsk(q); };
+    chips.appendChild(b);
+  });
+  dock.appendChild(chips);
+  dock.appendChild(gmRefs.card);
+
   const form=h("form","aide-form");
   const label=h("label",null,"Ta question muscu"); label.htmlFor="aide-input";
+  label.style.position="absolute"; label.style.left="-9999px";
   form.appendChild(label);
   const input=h("input"); input.id="aide-input"; input.type="text";
-  input.placeholder="Ex. : je suis à 68 kg au développé couché depuis 5 semaines";
+  input.placeholder="Écris ta question…";
   input.value=aideDraft;
   input.setAttribute("autocomplete","off");
   input.oninput=()=>{ aideDraft=input.value; };
+  input.onfocus=()=>dock.classList.add("chips-on");
+  input.onblur=()=>setTimeout(()=>dock.classList.remove("chips-on"),200);
   form.appendChild(input);
 
   const ok=h("button",null,"OK"); ok.type="submit";
   form.appendChild(ok);
-  form.onsubmit=e=>{ e.preventDefault(); aideAsk(input.value); };
-  root.appendChild(form);
+  form.onsubmit=e=>{ e.preventDefault(); dock.classList.remove("chips-on"); aideAsk(input.value); };
+  dock.appendChild(form);
+  root.appendChild(dock);
 
+  gmRefs.btn.onclick=()=>{ dock.classList.add("chips-on"); aideMicPress(); };
   gmBind(gmRefs);
 }
 
