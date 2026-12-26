@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 header{
   position:sticky;top:0;z-index:10;background:var(--bg);
   border-bottom:2px solid var(--text);
-  padding:calc(21px + min(env(safe-area-inset-top,0px),24px)) 21px 13px;
+  padding:calc(env(safe-area-inset-top,0px) + 21px) 21px 13px;
   max-width:520px;margin:0 auto;
 }
 header h1{
@@ -322,7 +322,7 @@ select{font-size:16px}
 }
 #view-profil .btn.ghost{background:#1f1f1f;color:#e8e8e8;border:1px solid #2c2c2c}
 #view-profil .summary-row{gap:13px}
-#view-profil .summary-pill{border-left:none;background:#1f1f1f;padding:13px}
+#view-profil .summary-pill{border-left:none;background:transparent;padding:0}
 #view-profil .summary-pill .sv{font-size:20px}
 #view-profil .summary-pill .sl{color:#a3a3a3}
 #view-profil .theme-swatch{background:#161616;border:1px solid #262626;text-transform:none;letter-spacing:0;font-size:13.5px}
@@ -424,6 +424,32 @@ select{font-size:16px}
   cursor:pointer;min-height:52px;transition:transform .12s;
 }
 .aide-form button:active{transform:translate(2px,2px)}
+
+/* ===== Accueil minimaliste : gros chiffres, labels courts, graphiques ===== */
+.mn-box{border-top:2px solid var(--text);padding-top:13px;min-width:0}
+.mn-num{font-size:34px;font-weight:700;line-height:1.1;margin:0;font-variant-numeric:tabular-nums;animation:br-rise .8s cubic-bezier(.16,1,.3,1) both}
+.mn-sub{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.mn-advice{color:var(--text);font-weight:700}
+.mn-empty{font-size:17px;font-weight:700;margin:0;color:var(--muted)}
+.mn-stack{display:flex;flex-direction:column;gap:34px;min-width:0}
+.br-next .m b{color:var(--text)}
+@media (max-width:380px){.mn-num{font-size:28px}}
+
+/* ===== Profil aligné : sections pleine largeur, nombre d'or dedans ===== */
+.pf-sec{margin-bottom:34px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
+.pf-sec:last-child{margin-bottom:0}
+#view-profil .pf-sec .form-section-title{margin:0 0 8px}
+#view-profil .pf-card{background:transparent;border:none;border-top:2px solid #333;padding:13px 0 0}
+.pf-note{font-size:12.5px;color:#a3a3a3;margin:0 0 13px;line-height:1.6}
+.pf-look{display:grid;grid-template-columns:1.618fr 1fr;gap:13px;align-items:stretch}
+.pf-look .theme-grid{margin-bottom:0}
+.pf-look .theme-swatch{height:100%;width:100%}
+.pf-sound{margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.pf-actions{display:grid;grid-template-columns:1.618fr 1fr;gap:13px}
+.pf-actions .btn{width:100%;height:100%}
+#view-profil .prof-fields{align-items:start}
+#view-profil .summary-row{grid-template-columns:1.618fr 1fr;gap:13px}
+@media (max-width:380px){.pf-look,.pf-actions{gap:8px}}
 </style>
 
 <body data-theme="brutaliste">
@@ -796,51 +822,41 @@ function renderAccueil(){
   const today=todayStr();
   const history=store.history.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const last=history[history.length-1];
-  const dayIndex={lundi:1,mercredi:3,vendredi:5}; /* getDay() : lundi=1 … vendredi=5 */
+  const dayIndex={lundi:1,mercredi:3,vendredi:5};
 
   /* --- Haut : muscles (61,8 %) + prochaine séance (38,2 %) --- */
   const top=brSection(root,0);
   const split=h("div","br-split"); top.appendChild(split);
 
   const left=h("div");
+  left.appendChild(h("p","br-lbl","Muscles"));
   if(last){
-    const dayName=new Date(last.date+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
-    left.appendChild(h("p","br-lbl","Tes muscles · séance de "+dayName));
     const muscles=[];
     (last.exercises||[]).forEach(e=>{
       if((e.setsDone||0)<1) return;
       const m=muscleOf(e.name);
       if(!muscles.includes(m)) muscles.push(m);
     });
-    if(!muscles.length){
-      left.appendChild(h("p","br-empty","Ta dernière séance ne contient aucun exercice terminé."));
-    }
     const since=daysBetween(last.date,today);
+    if(!muscles.length) left.appendChild(h("p","mn-empty","—"));
     muscles.forEach(m=>{
       const row=h("div","br-muscle");
       const line=h("div","top");
       line.appendChild(h("span",null,m));
       const tag=h("span","br-tag");
-      if(since>=2){ const b=h("b",null,"Prêt"); tag.appendChild(b); }
-      else {
-        const reste=2-since;
-        tag.textContent="Encore "+reste+" jour"+(reste>1?"s":"")+" de repos";
-      }
+      if(since>=2){ tag.appendChild(h("b",null,"Prêt ✓")); }
+      else tag.textContent="Repos · J-"+(2-since);
       line.appendChild(tag); row.appendChild(line);
-      if(since<2){
-        const bar=h("div","br-bar"); const fill=h("i");
-        fill.style.setProperty("--w",Math.max(8,Math.round(since/2*100))+"%");
-        bar.appendChild(fill); row.appendChild(bar);
-      }
+      const bar=h("div","br-bar"); const fill=h("i");
+      fill.style.setProperty("--w",Math.min(100,Math.max(8,Math.round(since/2*100)))+"%");
+      bar.appendChild(fill); row.appendChild(bar);
       left.appendChild(row);
     });
   } else {
-    left.appendChild(h("p","br-lbl","Tes muscles"));
-    left.appendChild(h("p","br-empty","Tu n'as pas encore enregistré de séance. Après ta première séance, tu verras ici les muscles travaillés et ceux qui sont encore en repos."));
+    left.appendChild(h("p","mn-empty","Aucune séance"));
   }
   split.appendChild(left);
 
-  /* Prochaine séance du programme (aujourd'hui si pas encore faite, sinon la suivante) */
   let nextKey=null,nextDate=null;
   for(let add=0;add<8&&!nextKey;add++){
     const d=new Date(); d.setDate(d.getDate()+add);
@@ -851,7 +867,7 @@ function renderAccueil(){
     nextKey=key; nextDate=d;
   }
   const right=h("div","br-next");
-  right.appendChild(h("p","br-lbl","Ta prochaine séance"));
+  right.appendChild(h("p","br-lbl","Prochaine"));
   if(nextKey){
     const day=DAYS[nextKey];
     const when=localISO(nextDate)===today?"Aujourd'hui":day.label;
@@ -861,8 +877,7 @@ function renderAccueil(){
     right.appendChild(title);
     const minutes=Math.max(10,Math.round((300+day.exos.reduce((a,ex)=>a+ex.sets*(ex.reps*3+ex.rest),0))/60/5)*5);
     const meta=h("div","m");
-    meta.textContent=day.exos.length+" exercice"+(day.exos.length>1?"s":"")+" · environ "+minutes+" min";
-    /* Suggestion +2,5 kg : exercice terminé en entier lors des 2 dernières fois */
+    meta.textContent=day.exos.length+" exos · "+minutes+" min";
     let suggestion=null;
     day.exos.forEach(ex=>{
       if(suggestion||ex.bw) return;
@@ -875,51 +890,46 @@ function renderAccueil(){
     });
     if(suggestion){
       meta.appendChild(document.createElement("br"));
-      meta.appendChild(document.createTextNode("Tu peux passer le "+suggestion.name.toLowerCase()+" à "+frNum(suggestion.weight,1)+" kg."));
+      const b=h("b",null,suggestion.name+" → "+frNum(suggestion.weight,1)+" kg");
+      meta.appendChild(b);
     }
     right.appendChild(meta);
     const btn=h("button","btn","Commencer"); btn.type="button";
     btn.onclick=()=>{ currentView="seances"; currentDay=nextKey; freeMode=false; setHash(); render(); };
     right.appendChild(btn);
   } else {
-    right.appendChild(h("p","br-empty","Aucune séance au programme."));
+    right.appendChild(h("p","mn-empty","—"));
   }
   split.appendChild(right);
 
-  /* --- En défilant : phrases claires, grille dorée 61,8 / 38,2 --- */
-  const infos=brSection(root,.13);
-  const grid=h("div","br-grid"); infos.appendChild(grid);
-  const weekInfo=brInfo(grid,"Séances faites cette semaine");
-  const benchInfo=brInfo(grid,"Poids maximum estimé au développé couché");
-  const weightInfo=brInfo(grid,"Ton poids");
-  const recInfo=brInfo(grid,"Tes records · poids le plus lourd soulevé");
-  const calInfo=brInfo(grid,"Tes entraînements des 2 dernières semaines");
-  const volInfo=brInfo(grid,"Poids total soulevé chaque jour cette semaine");
+  /* --- Chiffres : semaine (61,8 %) + poids (38,2 %) --- */
+  const sec2=brSection(root,.13);
+  const grid2=h("div","br-grid"); sec2.appendChild(grid2);
 
-  /* Semaine */
   const statuses=weekStatuses();
   const doneCount=statuses.filter(w=>w.status==="terminé").length;
   const missed=statuses.filter(w=>w.status==="manqué");
-  weekInfo.appendChild(h("p","a",doneCount+" sur "+DAY_ORDER.length));
+  const weekBox=h("div","mn-box");
+  weekBox.appendChild(h("p","br-lbl","Semaine"));
+  const weekNum=h("p","mn-num"); weekBox.appendChild(weekNum);
+  animateCount(weekNum,doneCount,0,"/"+DAY_ORDER.length);
   const weekBar=h("div","br-weekbar"); weekBar.setAttribute("aria-hidden","true");
-  statuses.forEach(w=>{ const i=h("i",w.status==="terminé"?"on":""); weekBar.appendChild(i); });
-  weekInfo.appendChild(weekBar);
-  const wd=new Date().getDay();
+  statuses.forEach(w=>{ weekBar.appendChild(h("i",w.status==="terminé"?"on":"")); });
+  weekBox.appendChild(weekBar);
   if(history.length&&missed.length&&doneCount<DAY_ORDER.length){
-    const names=missed.map(w=>DAYS[w.key].label.toLowerCase()).join(" et ");
-    weekInfo.appendChild(h("p","sub2",wd===0
-      ?"Tu as manqué la séance de "+names+". Tu peux la rattraper aujourd'hui, dimanche."
-      :"Tu as manqué la séance de "+names+". Tu peux la rattraper dimanche."));
+    weekBox.appendChild(h("p","mn-sub",new Date().getDay()===0?"Rattrapage aujourd'hui":"Rattrapage dimanche"));
   } else if(doneCount>=DAY_ORDER.length){
-    weekInfo.appendChild(h("p","sub2","Objectif de la semaine atteint. Bien joué."));
+    weekBox.appendChild(h("p","mn-sub","Objectif ✓"));
   }
+  grid2.appendChild(weekBox);
 
-  /* Poids + tendance + conseil (objectif : prendre du muscle) */
   const ph=((store.profile&&store.profile.poidsHistory)||[]).slice()
     .filter(e=>e&&e.date&&Number(e.poids)>0).sort((a,b)=>a.date<b.date?-1:1);
   const currentWeight=ph.length?Number(ph[ph.length-1].poids):(parseFloat(store.profile.poids)||null);
+  const weightBox=h("div","mn-box");
+  weightBox.appendChild(h("p","br-lbl","Poids"));
   if(currentWeight){
-    const a=h("p","a"); weightInfo.appendChild(a);
+    const a=h("p","mn-num"); weightBox.appendChild(a);
     animateCount(a,currentWeight,1," kg");
     let weeklyRate=null;
     if(ph.length>=2){
@@ -930,68 +940,94 @@ function renderAccueil(){
       const delta=+(Number(lastEntry.poids)-Number(ref.poids)).toFixed(1);
       if(span>=7){
         weeklyRate=delta/(span/7);
-        const period=span>=25&&span<=35?"en 30 jours":"en "+span+" jours";
-        weightInfo.appendChild(h("p","sub2",
-          delta<0?"Tu as perdu "+frNum(Math.abs(delta),1)+" kg "+period+"."
-          :delta>0?"Tu as pris "+frNum(delta,1)+" kg "+period+"."
-          :"Ton poids est stable "+period+"."));
-      } else {
-        weightInfo.appendChild(h("p","sub2","Pèse-toi régulièrement pour voir si ton poids monte ou descend."));
+        const period=span>=25&&span<=35?"30 j":span+" j";
+        weightBox.appendChild(h("p","mn-sub",(delta>0?"+":delta<0?"−":"±")+frNum(Math.abs(delta),1)+" kg / "+period));
       }
-    } else {
-      weightInfo.appendChild(h("p","sub2","Ajoute une autre pesée dans ton profil pour voir si ton poids monte ou descend."));
     }
-    const advice=h("div","br-advice");
-    advice.appendChild(h("p","t","Conseil · objectif prendre du muscle"));
     const proteins=Math.round(currentWeight*2);
-    let text;
-    if(weeklyRate!==null&&weeklyRate<-0.1){
-      text="Tu perds du poids alors que tu veux prendre du muscle. Ajoute un vrai goûter l'après-midi (sandwich, yaourt, fruits secs), vise environ "+proteins+" g de protéines par jour, et si ça baisse encore dans 2 semaines, augmente les portions au dîner.";
-    } else if(weeklyRate!==null&&weeklyRate>0.5){
-      text="Ton poids monte vite : plus de 0,5 kg par semaine, c'est surtout du gras. Garde environ "+proteins+" g de protéines par jour, mais réduis un peu les portions ou le goûter pour monter plus lentement.";
-    } else if(weeklyRate!==null&&weeklyRate>0.1){
-      text="Ton poids monte au bon rythme pour prendre du muscle. Continue comme ça, avec environ "+proteins+" g de protéines par jour et un bon sommeil.";
-    } else if(weeklyRate!==null){
-      text="Ton poids est stable. Pour prendre du muscle, ajoute un petit surplus : un goûter en plus chaque jour, et vise environ "+proteins+" g de protéines par jour.";
-    } else {
-      text="Pour prendre du muscle : vise environ "+proteins+" g de protéines par jour (viande, œufs, laitages, légumineuses), mange un peu plus que ta faim, et pèse-toi 1 fois par semaine pour suivre la tendance.";
-    }
-    advice.appendChild(h("p",null,text));
-    weightInfo.appendChild(advice);
+    let advice="≈ "+proteins+" g protéines/j";
+    if(weeklyRate!==null&&weeklyRate<-0.1) advice="+ goûter · "+advice;
+    else if(weeklyRate!==null&&weeklyRate>0.5) advice="Ralentir · "+advice;
+    else if(weeklyRate!==null&&weeklyRate<=0.1) advice="+ surplus · "+advice;
+    weightBox.appendChild(h("p","mn-sub mn-advice",advice));
   } else {
-    weightInfo.appendChild(h("p","a","Pas encore renseigné"));
-    weightInfo.appendChild(h("p","sub2","Ajoute ton poids dans ton profil : tu verras ici ta tendance et un conseil adapté à ton objectif, prendre du muscle."));
-    const go=h("button","btn sm","Aller au profil"); go.type="button"; go.style.marginTop="13px";
+    weightBox.appendChild(h("p","mn-num","—"));
+    const go=h("button","btn sm","Profil"); go.type="button"; go.style.marginTop="8px";
     go.onclick=()=>{ currentView="profil"; setHash(); render(); };
-    weightInfo.appendChild(go);
+    weightBox.appendChild(go);
   }
+  grid2.appendChild(weightBox);
 
-  /* Poids maximum estimé au développé couché (1 répétition) */
+  /* --- Volume (61,8 %) + max développé / régularité (38,2 %) --- */
+  const sec3=brSection(root,.21);
+  const grid3=h("div","br-grid"); sec3.appendChild(grid3);
+
+  const mon=mondayOf(new Date());
+  const dayNames=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+  const perDay=dayNames.map((name,i)=>{
+    const d=new Date(mon); d.setDate(d.getDate()+i);
+    const iso=localISO(d);
+    const vol=history.filter(s=>s.date===iso).reduce((a,s)=>a+sessionVolume(s),0);
+    return {name,iso,vol:Math.round(vol)};
+  });
+  const totalVol=perDay.reduce((a,d)=>a+d.vol,0);
+  const lastWeekVol=weekStats(-1).volume;
+  const volBox=h("div","mn-box");
+  volBox.appendChild(h("p","br-lbl","Volume semaine"));
+  const volNum=h("p","mn-num"); volBox.appendChild(volNum);
+  if(totalVol>=1000) animateCount(volNum,totalVol/1000,1," t");
+  else animateCount(volNum,totalVol,0," kg");
+  if(lastWeekVol>0&&totalVol>0){
+    const pct=Math.round((totalVol-lastWeekVol)/lastWeekVol*100);
+    volBox.appendChild(h("p","mn-sub",(pct>0?"+":"")+pct+" % vs sem. dern."));
+  }
+  const maxVol=Math.max(...perDay.map(d=>d.vol),1);
+  perDay.forEach(d=>{
+    const row=h("div","br-day"+(d.vol===maxVol&&d.vol>0?" best":""));
+    row.appendChild(h("span",null,d.name));
+    row.appendChild(h("span","v",d.vol>0?frNum(d.vol)+" kg":(d.iso>today?"·":"repos")));
+    const bar=h("div","bar"); const fill=h("i");
+    fill.style.setProperty("--w",Math.round(d.vol/maxVol*100)+"%");
+    bar.appendChild(fill); row.appendChild(bar);
+    volBox.appendChild(row);
+  });
+  grid3.appendChild(volBox);
+
+  const sideBox=h("div","mn-stack");
   const bench=history.flatMap(s=>(s.exercises||[])
     .filter(e=>e.name==="Développé couché"&&e.weight!=null&&(e.setsDone||0)>=1)
     .map(e=>Number(e.weight)*(1+(Number(e.reps)||1)/30)));
+  const benchBox=h("div","mn-box");
+  benchBox.appendChild(h("p","br-lbl","Développé max"));
   if(bench.length){
     const est=Math.round(Math.max(...bench)*2)/2;
-    const a=h("p","a"); benchInfo.appendChild(a);
-    animateCount(a,est,est%1?1:0," kg pour 1 répétition");
-    benchInfo.appendChild(h("p","sub2","Estimation calculée à partir de tes séances enregistrées. Ne teste pas ce poids seul sans sécurité."));
+    const a=h("p","mn-num"); benchBox.appendChild(a);
+    animateCount(a,est,est%1?1:0," kg");
+    benchBox.appendChild(h("p","mn-sub","estimé · 1 rep"));
   } else {
-    benchInfo.appendChild(h("p","a","Pas encore d'estimation"));
-    benchInfo.appendChild(h("p","sub2","Enregistre une séance avec du développé couché et l'estimation apparaîtra ici."));
+    benchBox.appendChild(h("p","mn-num","—"));
   }
+  sideBox.appendChild(benchBox);
 
-  /* Régularité : calendrier à coches, 2 dernières semaines */
   const trained=new Set(history.map(s=>s.date));
   let streak=0;
   for(let w=0;w<52;w++){
     const stats=weekStats(-w);
     if(stats.sessions>=DAY_ORDER.length) streak++;
-    else if(w===0) continue; /* semaine en cours pas finie : ne casse pas la série */
+    else if(w===0) continue;
     else break;
   }
-  calInfo.appendChild(h("p","a",streak>0
-    ?"Objectif atteint "+streak+" semaine"+(streak>1?"s":"")+" d'affilée"
-    :"Ta régularité en un coup d'œil"));
+  const streakBox=h("div","mn-box");
+  streakBox.appendChild(h("p","br-lbl","Régularité"));
+  const streakNum=h("p","mn-num"); streakBox.appendChild(streakNum);
+  animateCount(streakNum,streak,0," sem.");
+  streakBox.appendChild(h("p","mn-sub","objectif tenu"));
+  sideBox.appendChild(streakBox);
+  grid3.appendChild(sideBox);
+
+  /* --- Calendrier ✓, 2 semaines, pleine largeur --- */
+  const sec4=brSection(root,.26);
+  sec4.appendChild(h("p","br-lbl","14 derniers jours"));
   const cal=h("div","br-cal");
   ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(d=>cal.appendChild(h("span","d",d)));
   const startMon=mondayOf(new Date()); startMon.setDate(startMon.getDate()-7);
@@ -1002,67 +1038,26 @@ function renderAccueil(){
     cell.title=fmtDateLong(iso)+(trained.has(iso)?" : entraînement fait":"");
     cal.appendChild(cell);
   }
-  calInfo.appendChild(cal);
-  calInfo.appendChild(h("p","sub2","✓ = tu t'es entraîné ce jour-là. La case entourée, c'est aujourd'hui."));
+  sec4.appendChild(cal);
 
-  /* Volume : une ligne par jour, étiquetée en kg */
-  const mon=mondayOf(new Date());
-  const dayNames=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
-  const perDay=dayNames.map((name,i)=>{
-    const d=new Date(mon); d.setDate(d.getDate()+i);
-    const iso=localISO(d);
-    const vol=history.filter(s=>s.date===iso).reduce((a,s)=>a+sessionVolume(s),0);
-    return {name,iso,vol:Math.round(vol)};
-  });
-  const totalVol=perDay.reduce((a,d)=>a+d.vol,0);
-  const lastWeekVol=weekStats(-1).volume;
-  if(totalVol>0||history.length){
-    const a=h("p","a");
-    a.textContent="Total : "+(totalVol>=1000?frNum(totalVol/1000,1)+" tonnes":frNum(totalVol)+" kg");
-    volInfo.appendChild(a);
-    if(lastWeekVol>0&&totalVol>0){
-      const pct=Math.round((totalVol-lastWeekVol)/lastWeekVol*100);
-      volInfo.appendChild(h("p","sub2",pct>0?pct+" % de plus que la semaine dernière."
-        :pct<0?Math.abs(pct)+" % de moins que la semaine dernière, semaine pas encore finie."
-        :"Autant que la semaine dernière pour l'instant."));
-    }
-    const maxVol=Math.max(...perDay.map(d=>d.vol),1);
-    perDay.forEach(d=>{
-      const row=h("div","br-day"+(d.vol===maxVol&&d.vol>0?" best":""));
-      row.appendChild(h("span",null,d.name));
-      const bar=h("div","bar"); const fill=h("i");
-      fill.style.setProperty("--w",Math.round(d.vol/maxVol*100)+"%");
-      bar.appendChild(fill); row.appendChild(bar);
-      row.appendChild(h("span","v",d.vol>0?frNum(d.vol)+" kg":(d.iso>today?"à venir":"repos")));
-      volInfo.appendChild(row);
-    });
-    const best=perDay.reduce((a,d)=>d.vol>a.vol?d:a,perDay[0]);
-    if(best.vol>0) volInfo.appendChild(h("p","sub2","La barre la plus longue, c'est ton plus gros jour : "+best.name.toLowerCase()+"."));
-  } else {
-    volInfo.appendChild(h("p","a","Rien pour l'instant"));
-    volInfo.appendChild(h("p","sub2","Après ta première séance, tu verras ici le poids soulevé chaque jour, écrit en kilos."));
-  }
-
-  /* Records, en clair */
+  /* --- Records --- */
   const records=computeRecords();
-  const recNames=Object.keys(records).filter(n=>records[n].weight>0);
+  const recNames=Object.keys(records).filter(n=>records[n].weight>0)
+    .sort((a,b)=>records[b].weight-records[a].weight);
   if(recNames.length){
+    const sec5=brSection(root,.34);
+    sec5.appendChild(h("p","br-lbl","Records"));
     recNames.forEach(name=>{
-      const r=records[name];
       const row=h("div","br-rec");
-      const left=h("div"); left.appendChild(document.createTextNode(name));
-      if(r.date) left.appendChild(h("span","when","le "+fmtDateLong(r.date)));
-      row.appendChild(left);
-      row.appendChild(h("span","val",frNum(r.weight,r.weight%1?1:0)+" kg"));
-      recInfo.appendChild(row);
+      row.appendChild(h("span",null,name));
+      row.appendChild(h("span","val",frNum(records[name].weight,records[name].weight%1?1:0)+" kg"));
+      sec5.appendChild(row);
     });
-  } else {
-    recInfo.appendChild(h("p","sub2","Tes records apparaîtront ici après quelques séances avec des poids."));
   }
 
   const freeBtn=h("button","btn ghost","+ Séance libre"); freeBtn.type="button";
   freeBtn.onclick=()=>{ currentView="seances"; freeMode=true; setHash(); render(); };
-  const freeSec=brSection(root,.26); freeSec.appendChild(freeBtn);
+  const freeSec=brSection(root,.34); freeSec.appendChild(freeBtn);
 }
 
 
@@ -2182,54 +2177,48 @@ function renderProfil(){
   const p=store.profile; if(!p.poidsHistory) p.poidsHistory=[];
   const bmi=bmiInfo(p.poids,p.taille); const dur=durationSince(p.dateDebut);
 
-  const summary=h("div","card glass summary-card");
+  /* Sections pleine largeur, toujours dans le même ordre, alignées bord à bord.
+     Nombre d'or à l'intérieur de chaque section (61,8 / 38,2, espacements 8/13/21/34). */
+  function section(title){
+    const sec=h("section","pf-sec");
+    sec.appendChild(h("p","form-section-title",title));
+    const card=h("div","card glass pf-card");
+    sec.appendChild(card); root.appendChild(sec);
+    return card;
+  }
+  function field(label,id){
+    const f=h("div","field");
+    const lab=h("label",null,label); lab.htmlFor=id; f.appendChild(lab);
+    return f;
+  }
+
+  /* 1. Résumé */
+  const summary=section("Résumé");
   const srow=h("div","summary-row");
-  const pill1=h("div","summary-pill"); pill1.appendChild(h("p","sv",dur||"—")); pill1.appendChild(h("p","sl",dur?"d'entraînement":"Date de début")); srow.appendChild(pill1);
+  const pill1=h("div","summary-pill");
+  pill1.appendChild(h("p","sv",dur||"—"));
+  pill1.appendChild(h("p","sl",dur?"d'entraînement":"Date de début"));
+  srow.appendChild(pill1);
   const pill2=h("div","summary-pill");
   if(bmi){ pill2.appendChild(h("p","sv",bmi.value)); pill2.appendChild(h("p","sl","IMC · "+bmi.label)); }
   else { pill2.appendChild(h("p","sv",p.poids?p.poids+" kg":"—")); pill2.appendChild(h("p","sl","Poids")); }
-  srow.appendChild(pill2); summary.appendChild(srow);
-  const profGrid1=h("div","prof-grid"); root.appendChild(profGrid1);
-  const profColA=h("div","prof-col"); const profColB=h("div","prof-col");
-  profGrid1.appendChild(profColA); profGrid1.appendChild(profColB);
-  profColA.appendChild(h("p","form-section-title","Ton résumé"));
-  profColA.appendChild(summary);
+  srow.appendChild(pill2);
+  summary.appendChild(srow);
 
-  profColB.appendChild(h("p","form-section-title","Thème"));
-  const tg=h("div","theme-grid");
-  THEMES.forEach(t=>{
-    const sw=h("div","theme-swatch glass"+(settings.theme===t.id?" active":""));
-    const prev=h("div","preview"); prev.style.background=t.preview; sw.appendChild(prev);
-    sw.appendChild(document.createTextNode(t.label));
-    sw.onclick=()=>{ applyTheme(t.id); renderProfil(); };
-    tg.appendChild(sw);
-  });
-  profColB.appendChild(tg);
-
-  profColB.appendChild(h("p","form-section-title","Sons"));
-  const soundCard=h("div","form-glass glass card");
-  const sField=h("div","field");
-  const sLab=h("label",null,"Bips fin de repos / fin de séance"); sLab.htmlFor="profil-sons"; sField.appendChild(sLab);
-  const sChk=h("input"); sChk.type="checkbox"; sChk.id="profil-sons"; sChk.checked=!!settings.sounds;
-  sChk.onchange=()=>{ settings.sounds=sChk.checked; saveSettings(); toast(settings.sounds?"Sons activés":"Sons coupés"); };
-  sField.appendChild(sChk); soundCard.appendChild(sField); profColB.appendChild(soundCard);
-
-  const profGrid2=h("div","prof-grid"); root.appendChild(profGrid2);
-  const profColC=h("div","prof-col"); const profColD=h("div","prof-col");
-  profGrid2.appendChild(profColC); profGrid2.appendChild(profColD);
-  profColC.appendChild(h("p","form-section-title","Identité"));
-  const idGlass=h("div","form-glass glass card prof-fields");
+  /* 2. Identité : prénom 61,8 % / âge 38,2 % */
+  const idCard=section("Identité");
+  const idFields=h("div","prof-fields"); idCard.appendChild(idFields);
   [["pseudo","Prénom ou pseudo","text"],["age","Âge","number"]].forEach(([key,label,type])=>{
-    const f=h("div","field"); const lab=h("label",null,label); lab.htmlFor="profil-"+key; f.appendChild(lab);
+    const f=field(label,"profil-"+key);
     const inp=h("input"); inp.type=type; inp.id="profil-"+key; inp.value=p[key]||"";
     inp.oninput=()=>{ p[key]=inp.value; saveSoon(); };
-    f.appendChild(inp); idGlass.appendChild(f);
+    f.appendChild(inp); idFields.appendChild(f);
   });
-  profColC.appendChild(idGlass);
 
-  profColD.appendChild(h("p","form-section-title","Mesures"));
-  const bodyGlass=h("div","form-glass glass card");
-  const wField=h("div","field"); const wLab=h("label",null,"Poids actuel (kg)"); wLab.htmlFor="profil-poids"; wField.appendChild(wLab);
+  /* 3. Mesures : poids 61,8 % / taille 38,2 % */
+  const bodyCard=section("Mesures");
+  const bodyFields=h("div","prof-fields"); bodyCard.appendChild(bodyFields);
+  const wField=field("Poids actuel (kg)","profil-poids");
   const wInp=h("input"); wInp.type="number"; wInp.id="profil-poids"; wInp.step="0.1"; wInp.value=p.poids||"";
   wInp.onchange=()=>{
     const v=parseFloat(wInp.value); if(!v) return;
@@ -2240,43 +2229,60 @@ function renderProfil(){
   };
   wField.appendChild(wInp);
   if(p.poidsHistory.length) wField.appendChild(h("p","weight-hint","Dernière pesée le "+fmtDate(p.poidsHistory[p.poidsHistory.length-1].date)));
-  bodyGlass.appendChild(wField);
-  const tField=h("div","field"); const tLab=h("label",null,"Taille (cm)"); tLab.htmlFor="profil-taille"; tField.appendChild(tLab);
+  bodyFields.appendChild(wField);
+  const tField=field("Taille (cm)","profil-taille");
   const tInp=h("input"); tInp.type="number"; tInp.id="profil-taille"; tInp.value=p.taille||"";
   tInp.oninput=()=>{ p.taille=tInp.value; saveSoon(); };
-  tField.appendChild(tInp); bodyGlass.appendChild(tField); profColD.appendChild(bodyGlass);
+  tField.appendChild(tInp); bodyFields.appendChild(tField);
 
-  root.appendChild(h("p","form-section-title","Entraînement"));
-  const trainGlass=h("div","form-glass glass card prof-fields");
-  const dField=h("div","field"); const dLab=h("label",null,"Début de l'entraînement"); dLab.htmlFor="profil-debut"; dField.appendChild(dLab);
+  /* 4. Entraînement : début 61,8 % / niveau 38,2 %, objectif pleine largeur */
+  const trainCard=section("Entraînement");
+  const trainFields=h("div","prof-fields"); trainCard.appendChild(trainFields);
+  const dField=field("Début de l'entraînement","profil-debut");
   const dInp=h("input"); dInp.type="date"; dInp.id="profil-debut"; dInp.value=p.dateDebut||"";
   dInp.oninput=()=>{ p.dateDebut=dInp.value; saveSoon(); };
-  dField.appendChild(dInp); trainGlass.appendChild(dField);
-  const niv=h("div","field"); const nivLab=h("label",null,"Niveau"); nivLab.htmlFor="profil-niveau"; niv.appendChild(nivLab);
+  dField.appendChild(dInp); trainFields.appendChild(dField);
+  const niv=field("Niveau","profil-niveau");
   const sel=h("select"); sel.id="profil-niveau";
   ["débutant","intermédiaire","avancé"].forEach(v=>{ const o=h("option",null,v.charAt(0).toUpperCase()+v.slice(1)); o.value=v; if(p.niveau===v) o.selected=true; sel.appendChild(o); });
   sel.onchange=()=>{ p.niveau=sel.value; save(); };
-  niv.appendChild(sel); trainGlass.appendChild(niv);
-  const objField=h("div","field wide"); const objLab=h("label",null,"Objectif"); objLab.htmlFor="profil-objectif"; objField.appendChild(objLab);
+  niv.appendChild(sel); trainFields.appendChild(niv);
+  const objField=field("Objectif","profil-objectif"); objField.classList.add("wide");
   const objInp=h("input"); objInp.type="text"; objInp.id="profil-objectif"; objInp.value=p.objectif||""; objInp.placeholder="Prendre du muscle";
   objInp.oninput=()=>{ p.objectif=objInp.value; saveSoon(); };
-  objField.appendChild(objInp); trainGlass.appendChild(objField); root.appendChild(trainGlass);
+  objField.appendChild(objInp); trainFields.appendChild(objField);
 
-  const profGrid3=h("div","prof-grid"); root.appendChild(profGrid3);
-  const profColE=h("div","prof-col"); const profColF=h("div","prof-col");
-  profGrid3.appendChild(profColE); profGrid3.appendChild(profColF);
-  profColE.appendChild(h("p","form-section-title","Sauvegarde"));
-  const backup=h("div","reset-zone glass card");
-  backup.appendChild(h("p",null,"Exporte ou restaure tes données JSON."));
-  const expBtn=h("button","btn","Exporter mes données");
+  /* 5. Thème 61,8 % / Sons 38,2 %, même hauteur */
+  const lookCard=section("Thème et sons");
+  const lookRow=h("div","pf-look"); lookCard.appendChild(lookRow);
+  const tg=h("div","theme-grid");
+  THEMES.forEach(t=>{
+    const sw=h("button","theme-swatch"+(settings.theme===t.id?" active":""));
+    sw.type="button"; sw.setAttribute("aria-pressed",settings.theme===t.id?"true":"false");
+    const prev=h("div","preview"); prev.style.background=t.preview; sw.appendChild(prev);
+    sw.appendChild(document.createTextNode(t.label));
+    sw.onclick=()=>{ applyTheme(t.id); renderProfil(); };
+    tg.appendChild(sw);
+  });
+  lookRow.appendChild(tg);
+  const sField=field("Bips fin de repos / séance","profil-sons");
+  sField.classList.add("pf-sound");
+  const sChk=h("input"); sChk.type="checkbox"; sChk.id="profil-sons"; sChk.checked=!!settings.sounds;
+  sChk.onchange=()=>{ settings.sounds=sChk.checked; saveSettings(); toast(settings.sounds?"Sons activés":"Sons coupés"); };
+  sField.appendChild(sChk); lookRow.appendChild(sField);
+
+  /* 6. Sauvegarde : exporter 61,8 % / importer 38,2 % */
+  const backup=section("Sauvegarde");
+  const backupRow=h("div","pf-actions"); backup.appendChild(backupRow);
+  const expBtn=h("button","btn","Exporter mes données"); expBtn.type="button";
   expBtn.onclick=()=>{
     const payload={version:3,exportedAt:new Date().toISOString(),...store};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mes-seances-"+todayStr()+".json"; a.click();
     toast("Export téléchargé");
   };
-  backup.appendChild(expBtn);
-  const impBtn=h("button","btn ghost","Importer un fichier"); impBtn.style.marginTop="10px";
+  backupRow.appendChild(expBtn);
+  const impBtn=h("button","btn ghost","Importer un fichier"); impBtn.type="button";
   const fileInp=h("input"); fileInp.type="file"; fileInp.accept="application/json,.json"; fileInp.style.display="none";
   fileInp.onchange=()=>{
     if(!fileInp.files[0]) return;
@@ -2294,18 +2300,19 @@ function renderProfil(){
     reader.readAsText(fileInp.files[0]);
   };
   impBtn.onclick=()=>fileInp.click();
-  backup.appendChild(impBtn); backup.appendChild(fileInp); profColE.appendChild(backup);
+  backupRow.appendChild(impBtn); backup.appendChild(fileInp);
 
-  profColF.appendChild(h("p","form-section-title","Zone sensible"));
-  const resetZone=h("div","reset-zone glass card");
-  resetZone.appendChild(h("p",null,"Efface tout. Irréversible."));
-  const resetBtn=h("button","btn ghost","Réinitialiser toutes mes données");
+  /* 7. Zone sensible, pleine largeur, en dernier */
+  const resetZone=section("Zone sensible");
+  resetZone.appendChild(h("p","pf-note","Irréversible."));
+  const resetBtn=h("button","btn ghost","Réinitialiser toutes mes données"); resetBtn.type="button";
   resetBtn.onclick=()=>{
     if(!resetArmed){ resetArmed=true; resetBtn.textContent="Confirmer la réinitialisation"; resetBtn.className="btn"; setTimeout(()=>{resetArmed=false;resetBtn.textContent="Réinitialiser toutes mes données";resetBtn.className="btn ghost";},5000); }
     else { store={exos:{},profile:{},history:[],program:null}; resetTimer(); save(true); toast("Réinitialisé"); resetArmed=false; location.reload(); }
   };
-  resetZone.appendChild(resetBtn); profColF.appendChild(resetZone);
+  resetZone.appendChild(resetBtn);
 }
+
 
 /* Swipe + keyboard */
 (function(){
