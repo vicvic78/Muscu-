@@ -340,14 +340,57 @@ select{font-size:16px}
 /* ===== Aide : coach muscu local (moteur de règles, sans IA ni réseau) ===== */
 .aide-intro{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 0 13px}
 .aide-intro b{color:var(--text)}
-.glyph-wrap{border:1px solid var(--border);margin-bottom:21px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
-.glyph-wrap canvas{display:block;width:100%;height:110px;background:var(--bg)}
-.glyph-status{
-  display:flex;justify-content:space-between;gap:13px;padding:8px 13px;
-  border-top:1px solid var(--border-soft);font-size:10.5px;letter-spacing:.18em;
-  text-transform:uppercase;color:var(--muted);
+/* Glyph Mound Voice Input (@kedhareswer, 21st.dev) — portage fidèle en vanilla,
+   seule adaptation visuelle : bordures carrées (brutaliste), point de statut carré. */
+.gm-card{
+  --gm-bg:#0b0b0b; --gm-fg:#f4f4f4; --gm-muted:#8a8a8a;
+  position:relative;width:100%;height:136px;overflow:hidden;margin-bottom:21px;
+  color:var(--gm-fg);border-radius:0;
+  background:color-mix(in oklab,var(--gm-fg) 7%,var(--gm-bg));
+  box-shadow:inset 0 1px 0 color-mix(in oklab,var(--gm-fg) 6%,transparent),
+    0 0 0 1px color-mix(in oklab,var(--gm-fg) 5%,transparent),
+    0 24px 48px -16px color-mix(in oklab,black 45%,transparent);
+  animation:br-slide .55s cubic-bezier(.16,1,.3,1) both;
 }
-.glyph-status .word{color:var(--text);animation:br-rise .5s cubic-bezier(.16,1,.3,1) both}
+.gm-card canvas{position:absolute;left:0;top:0;pointer-events:none}
+.gm-text{
+  position:absolute;left:18px;top:15px;right:92px;font-size:14px;line-height:19.5px;
+  max-height:78px;overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+.gm-idle,.gm-listen{
+  position:absolute;left:0;top:0;white-space:nowrap;color:var(--gm-muted);pointer-events:none;
+}
+.gm-words{position:relative;margin:0;color:color-mix(in oklab,var(--gm-fg) 92%,transparent)}
+.gm-words span{display:inline-block;opacity:0}
+.gm-status{
+  position:absolute;right:19px;top:15px;height:19.5px;display:flex;align-items:center;gap:5px;
+  color:var(--gm-muted);font-size:11px;font-variant-numeric:tabular-nums;
+  transition:opacity .3s;opacity:0;
+}
+.gm-status.live{opacity:1}
+.gm-dot{display:block;width:5px;height:5px;background:var(--gm-fg);border-radius:0}
+.gm-dot.pulse{animation:gmv-pulse 1.1s ease-in-out infinite}
+@keyframes gmv-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.gm-btn{
+  position:absolute;right:14px;bottom:21px;width:41px;height:41px;border-radius:0;border:0;
+  display:grid;place-items:center;cursor:pointer;padding:0;
+  background:color-mix(in oklab,var(--gm-fg) 14%,var(--gm-bg));color:var(--gm-fg);
+  transition:background-color .2s;
+}
+.gm-btn:active{transform:scale(.95)}
+.gm-icon{
+  position:absolute;inset:0;display:grid;place-items:center;
+  transition:opacity .2s,transform .2s;opacity:0;transform:scale(.75);
+  transition-duration:140ms;transition-delay:0ms;pointer-events:none;
+}
+.gm-icon.on{opacity:1;transform:scale(1);transition-duration:200ms;transition-delay:120ms}
+.gm-stop-sq{display:block;width:11px;height:11px;background:var(--gm-fg);border-radius:0}
+.gm-think-dots{display:flex;gap:3px}
+.gm-think-dots span{display:block;width:3.5px;height:3.5px;background:var(--gm-fg);border-radius:0}
+@media (prefers-reduced-motion:reduce){
+  .gm-dot.pulse{animation:none}
+  .gm-status,.gm-btn,.gm-icon{transition:none}
+}
 .aide-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:21px}
 .aide-chip{
   background:transparent;border:1px solid var(--border);color:var(--text);
@@ -369,7 +412,6 @@ select{font-size:16px}
 .aide-plan .row b{font-variant-numeric:tabular-nums;text-align:right}
 .aide-apply{margin-top:13px}
 .aide-form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:34px}
-.aide-form.has-mic{grid-template-columns:1fr auto auto}
 .aide-form label{grid-column:1/-1;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .aide-form input{
   width:100%;padding:13px;border:1px solid var(--border);background:var(--input);
@@ -382,9 +424,6 @@ select{font-size:16px}
   cursor:pointer;min-height:52px;transition:transform .12s;
 }
 .aide-form button:active{transform:translate(2px,2px)}
-.aide-form button.mic{background:transparent;color:var(--text);border:1px solid var(--border);padding:0 13px}
-.aide-form button.mic.listening{background:var(--primary);color:var(--primary-fg)}
-@media (max-width:380px){.glyph-wrap canvas{height:89px}}
 </style>
 
 <body data-theme="brutaliste">
@@ -1262,7 +1301,7 @@ try{
         plan:(m.plan&&typeof m.plan==="object"&&Array.isArray(m.plan.weeks))?m.plan:null}));
   }
 }catch(e){}
-let aideThinking=false, aideListening=false, aideDraft="", aideGlyphStop=null;
+let aideThinking=false, aideListening=false, aideDraft="";
 
 function aideSave(){
   aideMessages=aideMessages.slice(-50);
@@ -1469,105 +1508,600 @@ function aideApplyPlan(plan){
   aideSave(); toast("Plan appliqué dans Séances"); renderAide();
 }
 
-/* Monticule de glyphes (inspiré de « Glyph Mound », adapté en vanilla) :
-   des caractères monospace qui montent pendant l'écoute / la réflexion. */
-function startGlyphMound(canvas,statusWord){
-  if(aideGlyphStop) aideGlyphStop();
-  const ctx=canvas.getContext("2d");
-  if(!ctx) return;
-  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const chars="01#*+=<>/\\|.:";
-  let raf=null,last=0,level=.35,visible=true,stopped=false;
-  const words=["J'analyse tes données…","Je calcule ton plan…","Je prépare la réponse…"];
-  let wordIdx=0,wordTimer=null;
-  function resize(){
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    const w=canvas.clientWidth||320, hh=canvas.clientHeight||110;
-    canvas.width=Math.round(w*dpr); canvas.height=Math.round(hh*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    return {w,h:hh};
+/* ===== Glyph Mound Voice Input (@kedhareswer, 21st.dev) =====
+   Portage fidèle du composant React d'origine en vanilla JS/canvas :
+   même timeline, mêmes phases, monticule de glyphes, particules, glow.
+   Adaptations : bordures carrées (brutaliste), textes français, variante
+   « glyph » seule, pas de boucle autoplay (la phrase est la vraie question
+   de Victor, onTranscript envoie au coach), écoute réelle via Web Speech
+   quand disponible. */
+const GM_T = {
+  firstWord: 1.4,
+  perWord: 0.3,
+  flight: 0.62,
+  resolve: 0.5,
+  thinkAfter: 0.3,
+  think: 2.3,
+  hold: 3.1,
+  clearStagger: 0.02,
+  clearDur: 0.4,
+  emptyGap: 0.45,
+  restBeforeTap: 1.0,
+};
+function gmClearSpan(words){ return (words - 1) * GM_T.clearStagger + GM_T.clearDur; }
+function gmMakeTimeline(words, tap, preClear){
+  /* Adaptation questions longues : au-delà de 28 mots, l'intervalle se
+     resserre pour garder la même durée totale d'apparition. */
+  const step = words > 28 ? (27 * GM_T.perWord) / (words - 1) : GM_T.perWord;
+  const spawns = Array.from({length: words}, (_, i) => tap + GM_T.firstWord + i * step);
+  const last = spawns[spawns.length - 1] ?? tap + GM_T.firstWord;
+  const think = last + GM_T.thinkAfter;
+  const done = think + GM_T.think;
+  const clear = Infinity; /* pas de boucle : le texte reste affiché */
+  const placeholder = clear + gmClearSpan(words) + GM_T.emptyGap;
+  return {preClear, tap, spawns, fall: think - 0.9, think, done, clear, placeholder, next: placeholder + GM_T.restBeforeTap};
+}
+function gmPhaseAt(tl, t){
+  if (t < tl.tap) return tl.preClear ? "clearing" : "idle";
+  if (t < tl.think) return "listening";
+  if (t < tl.done) return "thinking";
+  if (t < tl.clear) return "done";
+  if (t < tl.placeholder) return "clearing";
+  return "idle";
+}
+/* Resserrer les mots restants en rafale rapide (second tap = stop). */
+function gmStopEarly(tl, t){
+  if (t < tl.tap || t >= tl.think) return tl;
+  const spawns = tl.spawns.map((s, i) => {
+    if (s <= t) return s;
+    const k = tl.spawns.slice(0, i).filter(x => x > t).length;
+    return t + 0.05 + k * 0.07;
+  });
+  const last = spawns[spawns.length - 1];
+  const think = Math.max(t + 0.05, last + 0.15);
+  const done = think + GM_T.think;
+  const clear = Infinity;
+  const placeholder = clear + gmClearSpan(spawns.length) + GM_T.emptyGap;
+  return {...tl, spawns, fall: Math.min(tl.fall, t), think, done, clear, placeholder, next: placeholder + GM_T.restBeforeTap};
+}
+const gmHn = (a, b, c) => {
+  const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
+  return s - Math.floor(s);
+};
+const gmClamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+const gmSmooth = v => { const x = gmClamp01(v); return x * x * (3 - 2 * x); };
+const GM_TIER_FAINT = ".,:;~-=+'";
+const GM_TIER_LOW = "()/|1?ijltfrxvnuczj";
+const GM_TIER_MID = "JUYXCLQ0Zmwqpdbkhao";
+const GM_TIER_HIGH = "*#%&8$BMW@";
+function gmPickChar(v){
+  const tier = v < 0.12 ? GM_TIER_FAINT : v < 0.38 ? GM_TIER_LOW : v < 0.62 ? GM_TIER_MID : GM_TIER_HIGH;
+  return tier[(Math.random() * tier.length) | 0];
+}
+function gmSplitPhrase(phrase){
+  return String(phrase || "").trim().split(/[ \t\r\n]+/).filter(Boolean);
+}
+
+/* Moteur singleton : survit aux re-rendus de la page Aide (l'horloge se
+   met en pause hors écran, comme l'original). */
+const GM = {
+  clock: 0, tl: null, t0: 0, spawned: 0, particles: [], chars: [],
+  phase: "idle", seconds: -1, reported: false, reduced: false,
+  phrase: "", words: [], pendingWords: null, onTranscript: null,
+  hold: false, holdStart: 0, holdEnv: 0, statusText: "0:00",
+  refs: null, raf: 0, last: 0, frame: 0, visible: true, w: 0, h: 0, dpr: 1,
+  io: null, ro: null,
+};
+function gmBuildWords(){
+  const r = GM.refs; if (!r) return;
+  r.wordsEl.innerHTML = "";
+  r.wordEls = GM.words.map((wd, i) => {
+    if (i > 0) r.wordsEl.appendChild(document.createTextNode(" "));
+    const sp = document.createElement("span");
+    sp.textContent = wd;
+    r.wordsEl.appendChild(sp);
+    return sp;
+  });
+}
+function gmSyncPhaseUI(){
+  const r = GM.refs; if (!r) return;
+  const ph = GM.phase;
+  const live = ph === "listening" || ph === "thinking";
+  r.statusEl.classList.toggle("live", live);
+  r.statusEl.setAttribute("aria-hidden", String(!live));
+  r.dotEl.classList.toggle("pulse", ph === "thinking");
+  r.iconMic.classList.toggle("on", !live);
+  r.iconStop.classList.toggle("on", ph === "listening");
+  r.iconThink.classList.toggle("on", ph === "thinking");
+  r.btn.setAttribute("aria-label",
+    ph === "listening" ? "Arrêter la dictée" :
+    ph === "thinking" ? "Transcription en cours" : "Commencer la dictée");
+  r.idleEl.setAttribute("aria-hidden", String(ph !== "idle"));
+}
+function gmBegin(words, preClear, tap, onTranscript){
+  GM.t0 = GM.clock;
+  GM.tl = gmMakeTimeline(words.length, tap, preClear);
+  GM.spawned = 0;
+  GM.particles = [];
+  GM.reported = false;
+  GM.seconds = -1;
+  GM.statusText = "0:00";
+  GM.onTranscript = onTranscript || null;
+  if (preClear){
+    /* Les anciens mots s'effacent d'abord, les nouveaux arrivent au tap. */
+    GM.pendingWords = words;
+  } else {
+    GM.words = words;
+    GM.pendingWords = null;
+    gmBuildWords();
   }
-  function draw(t){
-    const {w,h:hh}=resize();
-    ctx.clearRect(0,0,w,hh);
-    ctx.font="10px ui-monospace,SFMono-Regular,Menlo,monospace";
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    const target=(aideThinking||aideListening)?1:.35;
-    level+=(target-level)*.06;
-    const cellW=9,cellH=11;
-    const cols=Math.floor(w/cellW),rows=Math.floor(hh/cellH);
-    const frame=Math.floor(t/90);
-    for(let c=0;c<cols;c++){
-      const x=(c+.5)*cellW;
-      const dx=(x-w/2)/(w*.30);
-      const mound=Math.exp(-dx*dx)*level;
-      const topRow=rows-1-Math.round(mound*(rows-2));
-      for(let r=topRow;r<rows;r++){
-        const seed=(c*374761393+r*668265263+frame*974634211)>>>0;
-        const rnd=((seed^(seed>>13))%1000)/1000;
-        if(rnd<.18) continue;
-        const depth=(r-topRow+1)/Math.max(1,rows-topRow);
-        const flicker=.55+.45*Math.sin(t/160+c*1.7+r*2.3);
-        ctx.fillStyle="rgba(242,242,242,"+Math.max(.06,Math.min(.95,depth*flicker)).toFixed(3)+")";
-        ctx.fillText(chars[seed%chars.length],x,(r+.5)*cellH);
+  GM.hold = false;
+}
+/* Démarre une « prise » fidèle avec la vraie question comme phrase. */
+function gmStartTake(phrase, onTranscript, opts){
+  const words = gmSplitPhrase(phrase);
+  if (!words.length) return;
+  GM.phrase = phrase;
+  const t = GM.tl ? GM.clock - GM.t0 : 0;
+  const p = GM.tl ? gmPhaseAt(GM.tl, t) : "idle";
+  const hasText = (p === "done" || p === "clearing") && GM.words.length > 0;
+  const tap = (opts && typeof opts.tap === "number") ? opts.tap
+    : hasText ? gmClearSpan(GM.words.length) + 0.25 : 0.12;
+  gmBegin(words, hasText, tap, onTranscript);
+  gmEnsureLoop();
+}
+/* Écoute réelle (Web Speech) : le monticule monte pendant que Victor
+   parle ; la prise fidèle démarre quand la transcription arrive. */
+function gmBeginHold(){
+  GM.hold = true;
+  GM.holdStart = GM.clock;
+  GM.holdEnv = 0;
+  GM.tl = null;
+  GM.phase = "listening";
+  GM.seconds = -1;
+  gmSyncPhaseUI();
+  gmEnsureLoop();
+}
+function gmCancelHold(){
+  GM.hold = false;
+  GM.phase = GM.words.length ? "done" : "idle";
+  gmSyncPhaseUI();
+}
+function gmPressStopEarly(){
+  if (!GM.tl) return;
+  const t = GM.clock - GM.t0;
+  if (gmPhaseAt(GM.tl, t) === "listening") GM.tl = gmStopEarly(GM.tl, t);
+}
+function gmMoundCentre(t){
+  return GM.w * (0.52 + 0.035 * Math.sin(t * 0.9) + 0.02 * Math.sin(t * 2.3 + 1));
+}
+function gmShape(x, t, still){
+  const w = GM.w;
+  const c = still ? w * 0.52 : gmMoundCentre(t);
+  const dx = Math.abs(x - c) / (w * 0.33);
+  const tri = dx < 1 ? Math.pow(1 - dx, 1.15) : 0;
+  const gau = Math.exp(-Math.pow((x - c) / (w * 0.15), 2));
+  const so = still ? w * 0.08 : w * 0.1 * Math.sin(t * 1.3 + 1);
+  const sec = 0.3 * Math.exp(-Math.pow((x - c - so) / (w * 0.06), 2));
+  const so2 = still ? -w * 0.12 : -w * 0.14 * Math.sin(t * 0.7 + 2);
+  const third = still ? 0 : 0.22 * Math.max(0, Math.sin(t * 1.9)) * Math.exp(-Math.pow((x - c - so2) / (w * 0.05), 2));
+  const loud = still
+    ? 1
+    : 0.7 + 0.22 * (0.5 + 0.5 * Math.sin(t * 8.3)) * (0.5 + 0.5 * Math.sin(t * 2.9 + 1)) + 0.08 * Math.sin(t * 11.3 + x * 0.035);
+  return ((0.6 * tri + 0.4 * gau + sec + third) / 1.05) * loud;
+}
+function gmResize(){
+  const r = GM.refs; if (!r) return;
+  const rect = r.card.getBoundingClientRect();
+  GM.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  GM.w = rect.width; GM.h = rect.height;
+  r.canvas.width = Math.round(GM.w * GM.dpr);
+  r.canvas.height = Math.round(GM.h * GM.dpr);
+  r.canvas.style.width = GM.w + "px";
+  r.canvas.style.height = GM.h + "px";
+}
+function gmTick(now){
+  GM.raf = requestAnimationFrame(gmTick);
+  const r = GM.refs;
+  if (!r || !r.card.isConnected){ GM.raf = 0; return; }
+  const dt = Math.min(0.05, (now - GM.last) / 1000);
+  GM.last = now;
+  if (!GM.visible || document.hidden) return;
+  GM.clock += dt;
+  GM.frame++;
+  const ctx = r.ctx, w = GM.w, h = GM.h, dpr = GM.dpr;
+
+  const tl = GM.tl;
+  const t = GM.clock - GM.t0;
+
+  /* Bascule vers les nouveaux mots à la fin de l'effacement. */
+  if (GM.pendingWords && tl && t >= tl.tap){
+    GM.words = GM.pendingWords;
+    GM.pendingWords = null;
+    gmBuildWords();
+  }
+
+  const ph = GM.hold ? "listening" : tl ? gmPhaseAt(tl, t) : "idle";
+  if (ph !== GM.phase){
+    GM.phase = ph;
+    gmSyncPhaseUI();
+    if (ph === "done" && !GM.reported){
+      GM.reported = true;
+      const cb = GM.onTranscript;
+      GM.onTranscript = null;
+      if (cb){ cb(GM.phrase); return; } /* le callback re-rend la page */
+    }
+  }
+  const secs = GM.hold
+    ? Math.floor(Math.max(0, GM.clock - GM.holdStart))
+    : tl && ph === "listening" ? Math.floor(Math.max(0, t - tl.tap)) : 0;
+  if (secs !== GM.seconds){
+    GM.seconds = secs;
+    if (ph === "listening") GM.statusText = "0:" + String(Math.min(59, secs)).padStart(2, "0");
+  }
+  if (ph === "thinking") GM.statusText = "réflexion";
+  if (r.statusTextEl.textContent !== GM.statusText) r.statusTextEl.textContent = GM.statusText;
+
+  const reduced = GM.reduced;
+  const ws = GM.words;
+
+  /* ---- DOM : placeholders, mots, appui bouton ---- */
+  const idleOp = GM.hold ? 0
+    : !tl ? 1
+    : t < tl.tap
+      ? tl.preClear ? 0 : 1 - gmSmooth((t - (tl.tap - 0.12)) / 0.12)
+      : gmSmooth((t - tl.placeholder) / 0.4);
+  const firstSpawn = tl ? (tl.spawns[0] ?? tl.think) : 0;
+  const listenOp = GM.hold ? gmSmooth((GM.clock - GM.holdStart - 0.12) / 0.15)
+    : tl && t >= tl.tap && t < tl.think + 0.3
+      ? gmSmooth((t - tl.tap - 0.12) / 0.15) * (1 - gmSmooth((t - firstSpawn - 0.05) / 0.3))
+      : 0;
+  r.idleEl.style.opacity = String(idleOp);
+  r.listenEl.style.opacity = String(listenOp);
+
+  for (let i = 0; i < ws.length; i++){
+    const el = r.wordEls[i];
+    if (!el) continue;
+    let op = 0, blur = 0, lift = 0;
+    if (tl){
+      if (t < tl.tap){
+        if (tl.preClear){
+          const c = gmClamp01((t - i * GM_T.clearStagger) / GM_T.clearDur);
+          op = 1 - c;
+          blur = 6 * c;
+        }
+      } else if (t >= tl.clear){
+        const c = gmClamp01((t - tl.clear - i * GM_T.clearStagger) / GM_T.clearDur);
+        op = 1 - gmSmooth(c);
+        blur = 6 * c;
+        lift = -3 * gmSmooth(c);
+      } else {
+        const land = tl.spawns[i] + (reduced ? 0 : GM_T.flight);
+        const p = gmClamp01((t - land + 0.1) / GM_T.resolve);
+        op = reduced ? gmSmooth(p * 2) : p <= 0 ? 0 : 0.3 + 0.7 * gmSmooth(p);
+        blur = reduced ? 0 : 7 * (1 - gmSmooth(p));
+      }
+    } else if (!GM.hold && GM.phase === "done"){
+      op = 1;
+    }
+    el.style.opacity = op.toFixed(3);
+    el.style.filter = blur > 0.05 ? "blur(" + blur.toFixed(2) + "px)" : "none";
+    el.style.transform = lift < -0.05 ? "translateY(" + lift.toFixed(2) + "px)" : "";
+  }
+
+  if (tl && !reduced){
+    const k = Math.exp(-Math.pow((t - tl.tap) / 0.07, 2));
+    r.btn.style.transform = k > 0.01 ? "scale(" + (1 - 0.08 * k).toFixed(3) + ")" : "";
+  }
+
+  /* ---- Canvas ---- */
+  if (!ctx || w === 0) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  let env = 0;
+  if (GM.hold){
+    GM.holdEnv = gmSmooth((GM.clock - GM.holdStart - 0.05) / 1.0);
+    env = GM.holdEnv;
+  } else if (tl){
+    if (t >= tl.tap && t < tl.done)
+      env = gmSmooth((t - tl.tap - 0.05) / 1.0) * (1 - 0.76 * gmSmooth((t - tl.fall) / 1.1));
+    else if (t >= tl.done) env = 0.24 * (1 - gmSmooth((t - tl.done) / 0.6));
+  }
+  if (env <= 0.005 && !GM.particles.length) return;
+
+  const col = "244,244,244"; /* carte toujours noire : grains toujours blancs */
+  const still = reduced;
+  const base = h - 6;
+  const tt = GM.hold ? GM.clock : t;
+
+  if (env > 0.005){
+    const cw = 5.0, rh = 7.6;
+    const cols = Math.floor((w - 8) / cw);
+    const x0 = (w - cols * cw) / 2;
+    const rows = 12;
+    if (GM.chars.length !== cols * rows) GM.chars = new Array(cols * rows).fill("");
+    ctx.font = "500 7.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const c = still ? w * 0.52 : gmMoundCentre(tt);
+    for (let ci = 0; ci < cols; ci++){
+      const x = x0 + (ci + 0.5) * cw;
+      const hp = env * 62 * gmShape(x, tt, still);
+      const floor = env * Math.exp(-Math.pow((x - c) / (w * 0.33), 8));
+      for (let row = 0; row < rows; row++){
+        const yc = row * rh + rh / 2;
+        const d = hp - yc;
+        let lv = d > 0 ? gmClamp01(d / (30 * Math.max(0.45, env)) + 0.3) : -1;
+        if (row === 0 && floor > 0.2) lv = Math.max(lv, 0.18 + 0.3 * floor);
+        let alpha;
+        if (lv < 0){
+          if (d < -14 || still || Math.abs(x - c) > w * 0.34) continue;
+          const idx = ci * rows + row;
+          const seed = Math.sin(idx * 12.9898 + Math.floor(tt * 9) * 78.233) * 43758.5453;
+          if (seed - Math.floor(seed) > 0.1 * env) continue;
+          lv = 0.05;
+          alpha = 0.32 * env;
+        } else {
+          const n = still ? 0.7 : gmHn(ci, row, Math.floor(tt * 12));
+          if (row > 0 && n < 0.1 * (1 - lv)) continue;
+          lv = gmClamp01(lv * (0.75 + 0.4 * n));
+          alpha = (0.22 + 0.78 * lv) * Math.min(1, env * 3);
+        }
+        const idx = ci * rows + row;
+        if (!GM.chars[idx] || (!still && Math.random() < 0.32)) GM.chars[idx] = gmPickChar(lv);
+        ctx.fillStyle = "rgba(" + col + "," + alpha.toFixed(3) + ")";
+        ctx.fillText(GM.chars[idx], x, base - yc + 2);
       }
     }
   }
-  function loop(t){
-    if(stopped) return;
-    raf=requestAnimationFrame(loop);
-    if(document.hidden||currentView!=="aide"||!visible||!canvas.isConnected) return;
-    if(t-last<50) return;
-    last=t; draw(t);
-  }
-  let observer=null;
-  if(window.IntersectionObserver){
-    observer=new IntersectionObserver(entries=>{ visible=entries[0].isIntersecting; },{threshold:.05});
-    observer.observe(canvas);
-  }
-  if(reduced){ level=.6; draw(0); }
-  else raf=requestAnimationFrame(loop);
-  if(statusWord&&!reduced){
-    wordTimer=setInterval(()=>{
-      if(!statusWord.isConnected){ clearInterval(wordTimer); return; }
-      if(aideThinking){
-        statusWord.textContent=words[wordIdx%words.length]; wordIdx++;
-        statusWord.classList.remove("word"); void statusWord.offsetWidth; statusWord.classList.add("word");
-      } else if(aideListening){
-        statusWord.textContent="Je t'écoute…";
-      } else {
-        statusWord.textContent="Prêt";
+
+  /* ---- Particules : du monticule vers chaque mot ---- */
+  if (!reduced && tl && !GM.hold){
+    while (GM.spawned < ws.length && t >= tl.spawns[GM.spawned]){
+      const i = GM.spawned++;
+      const el = r.wordEls[i];
+      if (!el) continue;
+      const cr = r.card.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const tx = rect.left - cr.left;
+      const ty = rect.top - cr.top + rect.height / 2;
+      const n = Math.min(30, 14 + Math.round(ws[i].length * 2));
+      const c = gmMoundCentre(t);
+      for (let k = 0; k < n; k++){
+        const sx = c + (Math.random() - 0.5) * w * 0.13;
+        const sy = base - env * 62 * gmShape(sx, t, false) + 4;
+        const x1 = tx + Math.random() * rect.width;
+        const y1 = ty + (Math.random() - 0.5) * rect.height * 0.7;
+        GM.particles.push({
+          word: i,
+          born: tl.spawns[i] + Math.random() * 0.3,
+          dur: 0.42 + Math.random() * 0.22,
+          x0: sx, y0: sy,
+          cx: (sx + x1) / 2 + (Math.random() - 0.3) * 50,
+          cy: Math.min(sy, y1) - 6 - Math.random() * 26,
+          x1, y1,
+          size: 1.5 + Math.random() * 1.1,
+        });
       }
-    },900);
-  } else if(statusWord){
-    statusWord.textContent="Prêt";
+    }
+    const at = (p, u) => {
+      const q = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const a = 1 - q;
+      return [a * a * p.x0 + 2 * a * q * p.cx + q * q * p.x1,
+              a * a * p.y0 + 2 * a * q * p.cy + q * q * p.y1];
+    };
+    const keep = [];
+    for (const p of GM.particles){
+      const age = t - p.born;
+      if (age < 0){ keep.push(p); continue; }
+      const u = age / p.dur;
+      if (u > 1.45) continue;
+      keep.push(p);
+      const fade = u <= 1 ? 1 : 1 - (u - 1) / 0.45;
+      const pos = at(p, Math.min(1, u));
+      const x = pos[0], y = pos[1];
+      const jx = u > 1 ? (Math.random() - 0.5) * 1.6 : 0;
+      const jy = u > 1 ? (Math.random() - 0.5) * 1.6 : 0;
+      if (u > 0.04 && u < 1){
+        const bp = at(p, Math.max(0, u - 0.07));
+        const g = ctx.createLinearGradient(bp[0], bp[1], x, y);
+        g.addColorStop(0, "rgba(" + col + ",0)");
+        g.addColorStop(1, "rgba(" + col + "," + (0.4 * fade).toFixed(3) + ")");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = p.size * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(bp[0], bp[1]);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(" + col + "," + (0.95 * fade).toFixed(3) + ")";
+      ctx.fillRect(x + jx - p.size / 2, y + jy - p.size / 2, p.size, p.size);
+    }
+    GM.particles = keep;
   }
-  aideGlyphStop=function(){
-    stopped=true;
-    if(raf) cancelAnimationFrame(raf);
-    if(wordTimer) clearInterval(wordTimer);
-    if(observer) observer.disconnect();
-  };
+
+  /* ---- Glow : copie floutée du canvas par-dessus ---- */
+  if ("filter" in ctx){
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.7;
+    ctx.filter = "blur(" + (3 * dpr).toFixed(1) + "px)";
+    ctx.drawImage(r.canvas, 0, 0);
+    ctx.restore();
+  }
+}
+function gmEnsureLoop(){
+  if (!GM.raf && GM.refs){
+    GM.last = performance.now();
+    GM.raf = requestAnimationFrame(gmTick);
+  }
+}
+function gmBind(refs){
+  GM.refs = refs;
+  refs.ctx = refs.canvas.getContext("2d");
+  const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  GM.reduced = !!(mq && mq.matches);
+  if (mq && mq.addEventListener) mq.addEventListener("change", () => { GM.reduced = mq.matches; });
+  gmBuildWords();
+  gmSyncPhaseUI();
+  gmResize();
+  if (GM.io) GM.io.disconnect();
+  GM.visible = true;
+  if (window.IntersectionObserver){
+    GM.io = new IntersectionObserver(entries => { GM.visible = entries[0].isIntersecting; });
+    GM.io.observe(refs.card);
+  }
+  if (GM.ro) GM.ro.disconnect();
+  if (window.ResizeObserver){
+    GM.ro = new ResizeObserver(gmResize);
+    GM.ro.observe(refs.card);
+  }
+  gmEnsureLoop();
 }
 
-function aideAsk(rawText){
-  const text=String(rawText||"").trim();
-  if(!text||aideThinking) return;
-  aideMessages.push({role:"me",text:text.slice(0,1000)});
+/* ===== Intégration coach : la phrase du Glyph Mound est la vraie question.
+   onTranscript (fin de la prise, phase « done ») envoie au coach. ===== */
+let aideRecognition = null;
+function aideDeliver(text){
+  const answer = coachAnswer(text);
+  aideMessages.push({role: "me", text: text.slice(0, 1000)});
+  aideMessages.push({role: "coach", text: answer.text, plan: answer.plan || null});
+  aideThinking = false;
   aideSave();
-  aideDraft="";
-  aideThinking=true;
   renderAide();
-  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(()=>{
-    const answer=coachAnswer(text);
-    aideMessages.push({role:"coach",text:answer.text,plan:answer.plan||null});
-    aideThinking=false;
-    aideSave();
-    renderAide();
-    const msgs=document.getElementById("aide-messages");
-    if(msgs&&msgs.lastElementChild) msgs.lastElementChild.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
-  },reduced?0:1100);
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const msgs = document.getElementById("aide-messages");
+  if (msgs && msgs.lastElementChild)
+    msgs.lastElementChild.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "nearest"});
+}
+function aideAsk(rawText){
+  const text = String(rawText || "").trim();
+  if (!text || aideThinking || aideListening) return;
+  aideThinking = true;
+  aideDraft = "";
+  renderAide();
+  const card = document.querySelector(".gm-card");
+  if (card) card.scrollIntoView({behavior: "smooth", block: "nearest"});
+  gmStartTake(text, () => aideDeliver(text));
+}
+/* Appui sur le bouton micro du Glyph Mound (comportement d'origine :
+   listening → stopEarly, thinking → ignoré, sinon nouvelle prise). */
+function aideMicPress(){
+  const ph = GM.phase;
+  if (ph === "thinking") return;
+  if (ph === "listening"){
+    if (aideRecognition){ try{ aideRecognition.stop(); }catch(e){} }
+    else gmPressStopEarly();
+    return;
+  }
+  if (aideThinking) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    const input = document.getElementById("aide-input");
+    const text = input ? input.value.trim() : "";
+    if (text){ aideAsk(text); return; }
+    toast("Dictée indisponible sur ce navigateur : écris ta question");
+    if (input) input.focus();
+    return;
+  }
+  try{
+    const rec = new SR();
+    rec.lang = "fr-FR";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    aideRecognition = rec;
+    aideListening = true;
+    gmBeginHold();
+    let finalText = "";
+    rec.onresult = e => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++){
+        const tr = e.results[i][0] ? e.results[i][0].transcript : "";
+        if (e.results[i].isFinal) finalText += tr;
+        else interim += tr;
+      }
+      const input = document.getElementById("aide-input");
+      if (input && (interim || finalText)) input.value = (finalText + interim).trim();
+      aideDraft = (finalText + interim).trim();
+    };
+    rec.onerror = () => {
+      if (!finalText.trim()){
+        aideListening = false;
+        aideRecognition = null;
+        gmCancelHold();
+        toast("Dictée indisponible");
+      }
+    };
+    rec.onend = () => {
+      aideRecognition = null;
+      aideListening = false;
+      const text = finalText.trim();
+      if (text){
+        /* La transcription devient la phrase de la prise fidèle ;
+           le monticule est déjà levé, premier mot à ~0,5 s. */
+        aideThinking = true;
+        aideDraft = "";
+        const input = document.getElementById("aide-input");
+        if (input) input.value = "";
+        gmStartTake(text, () => aideDeliver(text), {tap: -0.9});
+      } else if (GM.hold){
+        gmCancelHold();
+      }
+    };
+    rec.start();
+  }catch(e){
+    aideListening = false;
+    aideRecognition = null;
+    gmCancelHold();
+    toast("Dictée indisponible");
+  }
+}
+function aideGlyphCard(){
+  const card = h("div", "gm-card");
+  const textBox = h("div", "gm-text");
+  textBox.setAttribute("aria-live", "polite");
+  const idleEl = h("span", "gm-idle", "Appuie sur le micro et parle");
+  const listenEl = h("span", "gm-listen", "Écoute…");
+  listenEl.setAttribute("aria-hidden", "true");
+  listenEl.style.opacity = "0";
+  const wordsEl = h("p", "gm-words");
+  textBox.appendChild(idleEl);
+  textBox.appendChild(listenEl);
+  textBox.appendChild(wordsEl);
+  card.appendChild(textBox);
+
+  const canvas = h("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  card.appendChild(canvas);
+
+  const statusEl = h("div", "gm-status");
+  statusEl.setAttribute("aria-hidden", "true");
+  const dotEl = h("span", "gm-dot");
+  const statusTextEl = h("span", null, "0:00");
+  statusEl.appendChild(dotEl);
+  statusEl.appendChild(statusTextEl);
+  card.appendChild(statusEl);
+
+  const btn = h("button", "gm-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Commencer la dictée");
+  const iconMic = h("span", "gm-icon on");
+  iconMic.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>';
+  const iconStop = h("span", "gm-icon");
+  iconStop.appendChild(h("span", "gm-stop-sq"));
+  const iconThink = h("span", "gm-icon");
+  const dots = h("span", "gm-think-dots");
+  dots.appendChild(h("span")); dots.appendChild(h("span")); dots.appendChild(h("span"));
+  iconThink.appendChild(dots);
+  btn.appendChild(iconMic);
+  btn.appendChild(iconStop);
+  btn.appendChild(iconThink);
+  btn.onclick = aideMicPress;
+  card.appendChild(btn);
+
+  return {card, canvas, idleEl, listenEl, wordsEl, wordEls: [], statusEl, dotEl, statusTextEl, btn, iconMic, iconStop, iconThink};
 }
 
 function renderAide(){
@@ -1582,16 +2116,8 @@ function renderAide(){
   intro.appendChild(document.createTextNode(" : il lit ton programme, tes séances et ton poids pour te répondre en phrases claires."));
   root.appendChild(intro);
 
-  const glyphWrap=h("div","glyph-wrap");
-  const canvas=h("canvas"); canvas.setAttribute("aria-hidden","true");
-  glyphWrap.appendChild(canvas);
-  const status=h("div","glyph-status");
-  const statusWord=h("span","word",aideThinking?"Je réfléchis…":(aideListening?"Je t'écoute…":"Prêt"));
-  statusWord.id="aide-status-word";
-  status.appendChild(statusWord);
-  status.appendChild(h("span",null,"Sans IA · sans réseau"));
-  glyphWrap.appendChild(status);
-  root.appendChild(glyphWrap);
+  const gmRefs=aideGlyphCard();
+  root.appendChild(gmRefs.card);
 
   const chips=h("div","aide-chips");
   ["Je stagne sur un exercice","Quels poids les prochaines semaines ?","Combien de protéines ?","Suis-je récupéré ?","Comment prendre du muscle ?"].forEach(q=>{
@@ -1643,37 +2169,12 @@ function renderAide(){
   input.oninput=()=>{ aideDraft=input.value; };
   form.appendChild(input);
 
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR){
-    form.classList.add("has-mic");
-    const mic=h("button","mic"+(aideListening?" listening":""),aideListening?"Écoute…":"Micro");
-    mic.type="button";
-    mic.setAttribute("aria-label","Dicter ta question au micro");
-    mic.onclick=()=>{
-      try{
-        const rec=new SR();
-        rec.lang="fr-FR"; rec.interimResults=false; rec.maxAlternatives=1;
-        aideListening=true; renderAide();
-        rec.onresult=e=>{
-          const said=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";
-          aideListening=false;
-          if(said){ aideDraft=said; }
-          renderAide();
-          const inp=document.getElementById("aide-input"); if(inp) inp.focus();
-        };
-        rec.onerror=()=>{ aideListening=false; toast("Dictée indisponible"); renderAide(); };
-        rec.onend=()=>{ if(aideListening){ aideListening=false; renderAide(); } };
-        rec.start();
-      }catch(e){ aideListening=false; toast("Dictée indisponible"); }
-    };
-    form.appendChild(mic);
-  }
   const ok=h("button",null,"OK"); ok.type="submit";
   form.appendChild(ok);
   form.onsubmit=e=>{ e.preventDefault(); aideAsk(input.value); };
   root.appendChild(form);
 
-  startGlyphMound(canvas,statusWord);
+  gmBind(gmRefs);
 }
 
 function renderProfil(){
