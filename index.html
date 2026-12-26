@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#faf9f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'">
 <meta name="description" content="Suivi musculation — dos, pecs, bras, abdos">
 <!-- Icône iPhone et configuration de l'application web -->
 <link rel="apple-touch-icon" sizes="1024x1024" href="icon.png?v=2">
@@ -15,42 +16,6 @@
 <meta name="application-name" content="Mes séances">
 <title>Mes séances</title>
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-  theme: {
-    extend: {
-      colors: {
-        clay: {
-          bg: '#faf9f5',
-          card: '#f5f4ef',
-          primary: '#c96442',
-          ring: '#c96442',
-          muted: '#6e6d68',
-          border: '#dad9d4',
-          ink: '#3d3929',
-          soft: '#e9e6dc',
-          input: '#ede9de',
-        },
-        mono: {
-          bg: '#07070a',
-          card: 'rgba(255,255,255,0.06)',
-          border: 'rgba(255,255,255,0.12)',
-          muted: '#9a9a9e',
-        }
-      },
-      fontFamily: {
-        sans: ['Outfit', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-      },
-      boxShadow: {
-        card: '0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06)',
-        nav: '0 10px 40px rgba(0,0,0,.12)',
-        btn: '0 4px 16px rgba(201,100,66,.28)',
-      }
-    }
-  }
-}
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -614,9 +579,10 @@ body { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 #view-accueil .weight-empty { text-align: center; padding: 18px 6px; border: 1px dashed var(--border); border-radius: var(--radius); }
 #view-accueil .weight-empty svg { width: 26px; height: 26px; opacity: .3; margin-bottom: 8px; }
 #view-accueil .weight-empty p { margin: 0 0 12px; }
+body{font-family:Outfit,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}input,select{font-size:16px!important}main,#app,.view{max-width:520px;margin-left:auto;margin-right:auto}body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
 </style>
 
-<body data-theme="clay-light" class="font-sans antialiased">
+<body data-theme="clay-light">
 <div class="bg-glow"><span></span><span></span><span></span></div>
 <header>
   <h1 id="hdr-title">Mes séances</h1>
@@ -710,7 +676,9 @@ const KEY_TIMER = "prog-musculation-timer-v1";
 const KEY_SETTINGS = "prog-musculation-settings-v1";
 
 function h(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-function todayStr(){ return new Date().toISOString().slice(0,10); }
+function localISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");} function todayStr(){ return localISO(new Date()); }
+function clampNum(v,min,max,dflt){const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):(dflt??min);}
+function sanitizeStore(d){const out={exos:{},profile:{},history:[],program:(d.program&&typeof d.program==="object")?d.program:null};if(d.exos&&typeof d.exos==="object")for(const[k,v]of Object.entries(d.exos)){if(v&&typeof v==="object")out.exos[String(k).slice(0,80)]={weight:v.weight==null?null:clampNum(v.weight,0,500,null),done:Array.isArray(v.done)?v.done.slice(0,10).map(Boolean):[false,false,false],date:typeof v.date==="string"?v.date.slice(0,10):null};}if(d.profile&&typeof d.profile==="object"){for(const[k,v]of Object.entries(d.profile)){if(typeof v==="number")out.profile[k]=clampNum(v,0,1000,0);else if(typeof v==="string")out.profile[k]=v.slice(0,100);else if(typeof v==="boolean")out.profile[k]=v;else if(Array.isArray(v))out.profile[k]=v.slice(0,200).map(x=>x&&typeof x==="object"?{date:String(x.date||"").slice(0,10),poids:clampNum(x.poids??x.weight,0,500,0)}:clampNum(x,0,500,0));}}if(Array.isArray(d.history))out.history=d.history.slice(0,2000).filter(x=>x&&typeof x==="object");return out;}
 function fmtDate(iso){ return new Date(iso+"T00:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}); }
 function fmtDateLong(iso){ return new Date(iso+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"short"}); }
 function uid(){ return "ex"+Math.random().toString(36).slice(2,9); }
@@ -769,12 +737,12 @@ restoreProgram();
 
 function save(silent){
   persistProgram();
-  try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){ toast("Sauvegarde impossible : stockage plein"); }
   if(!silent){ clearTimeout(save._t); save._t=setTimeout(()=>toast("Sauvegardé"),450); }
 }
 function saveSoon(){
   persistProgram();
-  try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){ toast("Sauvegarde impossible : stockage plein"); }
   clearTimeout(save._t); save._t=setTimeout(()=>toast("Sauvegardé"),600);
 }
 function saveSettings(){ try{ localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings)); }catch(e){} }
@@ -813,7 +781,7 @@ function playBeep(freq=880,dur=350){
 function getExState(exId){
   if(!store.exos[exId]) store.exos[exId]={weight:null,done:[false,false,false],date:null};
   const st=store.exos[exId];
-  if(st.date!==todayStr()){ st.done=st.done.map(()=>false); while(st.done.length<3) st.done.push(false); st.date=todayStr(); save(true); }
+  if(!Array.isArray(st.done)) st.done=[false,false,false]; if(st.date!==todayStr()){ st.done=st.done.map(()=>false); while(st.done.length<3) st.done.push(false); st.date=todayStr(); save(true); }
   return st;
 }
 function computeRecords(){
@@ -855,7 +823,7 @@ function weekStatuses(){
   const today=todayStr();
   return DAY_ORDER.map(k=>{
     const d=new Date(mon); d.setDate(d.getDate()+map[k]);
-    const iso=d.toISOString().slice(0,10);
+    const iso=localISO(d);
     const has=store.history.some(h=>h.date===iso);
     return {key:k, iso, status: has?"terminé":(iso<today?"manqué":"prévu")};
   });
@@ -863,7 +831,7 @@ function weekStatuses(){
 function weekStats(offset=0){
   const mon=mondayOf(new Date()); mon.setDate(mon.getDate()+offset*7);
   const sun=new Date(mon); sun.setDate(sun.getDate()+6);
-  const a=mon.toISOString().slice(0,10), b=sun.toISOString().slice(0,10);
+  const a=localISO(mon), b=localISO(sun);
   const sessions=store.history.filter(h=>h.date>=a&&h.date<=b);
   let sets=0, volume=0;
   sessions.forEach(s=>(s.exercises||[]).forEach(e=>{ sets+=e.setsDone||0; if(e.weight) volume+=(e.setsDone||0)*(e.reps||0)*e.weight; }));
@@ -989,7 +957,7 @@ function renderAccueil(){
   const dateLabel=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 
   const greet=h("p","home-greet");
-  greet.innerHTML='<span class="pulse"></span>'+dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1);
+  const _p=h("span","pulse"); greet.append(_p,document.createTextNode(dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1)));
   root.appendChild(greet);
 
   const hero=h("div","home-hero");
@@ -1084,7 +1052,7 @@ function renderAccueil(){
     left.appendChild(h("div","name",name));
     if(r.date) left.appendChild(h("span","date","le "+fmtDateLong(r.date)));
     row.appendChild(left);
-    const right=h("div"); right.innerHTML=`<span class="val">${r.weight}</span><span class="unit"> kg</span>`;
+    const right=h("div"); const _wv=h("span","val"); _wv.textContent=String(Number(r.weight)||0); const _wu=h("span","unit"); _wu.textContent=" kg"; right.append(_wv,_wu);
     row.appendChild(right);
     recWrap.appendChild(row);
   });
@@ -1120,7 +1088,7 @@ function renderAccueil(){
     const block=h("div","weight-block");
     const now=ph[ph.length-1].poids;
     const top=h("div","weight-top");
-    const nowEl=h("div","weight-now"); nowEl.innerHTML=now+'<span>kg</span>';
+    const nowEl=h("div","weight-now"); nowEl.textContent=String(Number(now)||0); const _kg=h("span"); _kg.textContent="kg"; nowEl.append(_kg);
     top.appendChild(nowEl);
     if(ph.length>=2){
       const d=+(now-ph[0].poids).toFixed(1);
@@ -1259,8 +1227,8 @@ function renderSeances(){
     const edit=h("div","edit-actions");
     const editBtn=h("button","btn ghost sm","Séries / reps");
     editBtn.onclick=()=>{
-      const ns=prompt("Nombre de séries",ex.sets);
-      const nr=prompt("Nombre de reps",ex.reps);
+      const ns=prompt("Nombre de séries (1-10)",ex.sets);
+      const nr=prompt("Nombre de reps (1-100)",ex.reps);
       if(ns) ex.sets=Math.max(1,parseInt(ns)||ex.sets);
       if(nr) ex.reps=Math.max(1,parseInt(nr)||ex.reps);
       save(); renderSeances();
@@ -1515,12 +1483,10 @@ function renderProfil(){
     reader.onload=()=>{
       try{
         const data=JSON.parse(reader.result);
-        store={
-          exos:data.exos&&typeof data.exos==="object"?data.exos:{},
-          profile:data.profile&&typeof data.profile==="object"?data.profile:{},
-          history:Array.isArray(data.history)?data.history:[],
-          program:data.program&&typeof data.program==="object"?data.program:store.program
-        };
+        if(!data||typeof data!=="object") throw new Error("bad");
+        if(!confirm("Importer ce fichier ? Tes données actuelles seront remplacées.")) return;
+        try{localStorage.setItem(KEY+"-backup",JSON.stringify(store));}catch(e){}
+        const clean=sanitizeStore(data); if(!clean.program) clean.program=store.program; store=clean;
         restoreProgram(); save(); toast("Données importées"); render();
       }catch(e){ toast("Fichier invalide"); }
     };
@@ -1534,7 +1500,7 @@ function renderProfil(){
   resetZone.appendChild(h("p",null,"Efface tout. Irréversible."));
   const resetBtn=h("button","btn ghost","Réinitialiser toutes mes données");
   resetBtn.onclick=()=>{
-    if(!resetArmed){ resetArmed=true; resetBtn.textContent="Confirmer la réinitialisation"; resetBtn.className="btn"; }
+    if(!resetArmed){ resetArmed=true; resetBtn.textContent="Confirmer la réinitialisation"; resetBtn.className="btn"; setTimeout(()=>{resetArmed=false;resetBtn.textContent="Réinitialiser toutes mes données";resetBtn.className="btn ghost";},5000); }
     else { store={exos:{},profile:{},history:[],program:null}; resetTimer(); save(true); toast("Réinitialisé"); resetArmed=false; location.reload(); }
   };
   resetZone.appendChild(resetBtn); root.appendChild(resetZone);
@@ -1569,10 +1535,11 @@ window.addEventListener("hashchange",()=>{
 });
 window.addEventListener("beforeunload", persistTimer);
 window.addEventListener("pagehide", persistTimer);
-try{ caches.open("mes-seances-v3").then(c=>c.add(location.href).catch(()=>{})); }catch(e){}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 
 render();
 
 </script>
+<script>window.addEventListener("hashchange",()=>window.scrollTo(0,0));</script>
 </body>
 </html>
