@@ -450,6 +450,76 @@ select{font-size:16px}
 #view-profil .prof-fields{align-items:start}
 #view-profil .summary-row{grid-template-columns:1.618fr 1fr;gap:13px}
 @media (max-width:380px){.pf-look,.pf-actions{gap:8px}}
+
+/* ===== Correctif compact (Victor, 2026-12-26) : pas de justification,
+   letter-spacing réduit, vides internes resserrés, colonnes équilibrées ===== */
+:root{--muted:#b3b3b3;--faint:#7a7a7a;--border-soft:#333333}
+body,p,div,span,section{word-spacing:normal}
+.sub,.br-lbl,.mn-sub,.br-empty,.mn-empty,.br-next .m,.br-muscle,.br-rec,.pf-note,.aide-intro,.aide-msg{text-align:left}
+header{padding-bottom:8px}
+header h1{letter-spacing:.06em}
+.sub{letter-spacing:.02em;margin-top:3px}
+.seg button{letter-spacing:.04em}
+.btn{letter-spacing:.04em;padding:11px}
+.home-section,.form-section-title{letter-spacing:.08em;margin:21px 0 8px}
+.swipe-hint{letter-spacing:.05em;margin-bottom:8px}
+main{padding:13px 21px 21px}
+.br-sec{margin-bottom:21px}
+.br-lbl{letter-spacing:.06em;margin:0 0 8px}
+.br-split,.br-grid{gap:13px;align-items:start}
+.br-muscle{padding:5px 0}
+.br-tag{letter-spacing:.03em}
+.br-bar{margin-top:5px;height:4px}
+.br-next{padding-left:13px}
+.br-next .d{font-size:19px}
+.br-next .m{margin-top:5px;line-height:1.5}
+.br-next .btn{margin-top:8px}
+.mn-box{padding-top:8px}
+.mn-num{font-size:30px}
+.mn-today{font-size:21px;line-height:1.25}
+.mn-sub{margin-top:5px;line-height:1.45}
+.mn-stack{gap:21px}
+.br-weekbar{margin-top:8px}
+.br-weekbar i{height:6px}
+.br-day{padding:3px 0;gap:3px 8px}
+.br-day .bar{height:8px}
+.br-cal{margin-top:8px}
+.br-cal .c{height:28px}
+.br-cal .d{letter-spacing:.03em;padding-bottom:3px}
+.br-rec{padding:5px 0}
+.br-advice .t{letter-spacing:.06em}
+.aide-msg .who{letter-spacing:.06em}
+.aide-form{margin-top:21px}
+.aide-form label{letter-spacing:.06em}
+.aide-form button{letter-spacing:.04em}
+.card,.glass,.form-glass,.reset-zone,.summary-card{padding:13px;margin-bottom:8px}
+.pf-sec{margin-bottom:21px}
+#view-profil .pf-card{padding-top:8px}
+.pf-note{margin-bottom:8px;line-height:1.5}
+#view-profil .field input,#view-profil .field select,#view-profil .field textarea{padding:9px 13px}
+#view-profil .prof-fields{gap:8px}
+#view-profil .summary-row{gap:8px}
+#view-profil .summary-pill .sv{font-size:18px}
+#view-profil .summary-pill .sl{margin-top:3px;line-height:1.4}
+.pf-look{gap:8px;align-items:stretch}
+#view-profil .theme-swatch{padding:10px 13px}
+#view-profil .theme-swatch .preview{height:13px;margin-bottom:5px}
+.pf-sound{justify-content:flex-start;gap:8px}
+.pf-actions{grid-template-columns:1fr 1fr;gap:8px}
+.pf-actions .btn{padding:10px 8px;font-size:13px;display:flex;align-items:center;justify-content:center;text-align:center}
+@media (max-width:380px){
+  main{padding:13px 13px 21px}
+  .br-split,.br-grid{gap:8px}
+  .mn-num{font-size:26px}
+  .mn-today{font-size:19px}
+}
+
+.br-weekrow{display:flex;align-items:baseline;gap:8px;width:100%;background:none;border:none;border-bottom:1px solid var(--border-soft);color:var(--text);font-family:inherit;font-size:13.5px;text-align:left;padding:8px 0;cursor:pointer;min-height:44px}
+.br-weekrow:last-child{border-bottom:none}
+.br-weekrow .d{font-weight:700;min-width:76px}
+.br-weekrow .m{flex:1;color:var(--muted)}
+.br-weekrow .st{font-weight:700}
+.br-weekrow:active{transform:translate(2px,2px)}
 </style>
 
 <body data-theme="brutaliste">
@@ -829,31 +899,28 @@ function renderAccueil(){
   const split=h("div","br-split"); top.appendChild(split);
 
   const left=h("div");
-  left.appendChild(h("p","br-lbl","Muscles"));
-  if(last){
+  left.appendChild(h("p","br-lbl","Muscles du jour"));
+  const todayKey=DAY_ORDER.find(k=>dayIndex[k]===new Date().getDay());
+  if(todayKey){
     const muscles=[];
-    (last.exercises||[]).forEach(e=>{
-      if((e.setsDone||0)<1) return;
-      const m=muscleOf(e.name);
+    DAYS[todayKey].exos.forEach(ex=>{
+      const m=muscleOf(ex.name);
       if(!muscles.includes(m)) muscles.push(m);
     });
-    const since=daysBetween(last.date,today);
-    if(!muscles.length) left.appendChild(h("p","mn-empty","—"));
     muscles.forEach(m=>{
       const row=h("div","br-muscle");
       const line=h("div","top");
       line.appendChild(h("span",null,m));
-      const tag=h("span","br-tag");
-      if(since>=2){ tag.appendChild(h("b",null,"Prêt ✓")); }
-      else tag.textContent="Repos · J-"+(2-since);
+      const tag=h("span","br-tag"); tag.appendChild(h("b",null,"Aujourd'hui"));
       line.appendChild(tag); row.appendChild(line);
       const bar=h("div","br-bar"); const fill=h("i");
-      fill.style.setProperty("--w",Math.min(100,Math.max(8,Math.round(since/2*100)))+"%");
+      fill.style.setProperty("--w","100%");
       bar.appendChild(fill); row.appendChild(bar);
       left.appendChild(row);
     });
   } else {
-    left.appendChild(h("p","mn-empty","Aucune séance"));
+    left.appendChild(h("p","mn-num mn-today","Abdos + Pompes"));
+    left.appendChild(h("p","mn-sub","Repos · séance quotidienne"));
   }
   split.appendChild(left);
 
@@ -907,21 +974,18 @@ function renderAccueil(){
   const grid2=h("div","br-grid"); sec2.appendChild(grid2);
 
   const statuses=weekStatuses();
-  const doneCount=statuses.filter(w=>w.status==="terminé").length;
-  const missed=statuses.filter(w=>w.status==="manqué");
-  const weekBox=h("div","mn-box");
-  weekBox.appendChild(h("p","br-lbl","Semaine"));
-  const weekNum=h("p","mn-num"); weekBox.appendChild(weekNum);
-  animateCount(weekNum,doneCount,0,"/"+DAY_ORDER.length);
-  const weekBar=h("div","br-weekbar"); weekBar.setAttribute("aria-hidden","true");
-  statuses.forEach(w=>{ weekBar.appendChild(h("i",w.status==="terminé"?"on":"")); });
-  weekBox.appendChild(weekBar);
-  if(history.length&&missed.length&&doneCount<DAY_ORDER.length){
-    weekBox.appendChild(h("p","mn-sub",new Date().getDay()===0?"Rattrapage aujourd'hui":"Rattrapage dimanche"));
-  } else if(doneCount>=DAY_ORDER.length){
-    weekBox.appendChild(h("p","mn-sub","Objectif ✓"));
-  }
-  grid2.appendChild(weekBox);
+  const listBox=h("div","mn-box");
+  listBox.appendChild(h("p","br-lbl","Cette semaine"));
+  statuses.forEach(w=>{
+    const day=DAYS[w.key];
+    const row=h("button","br-weekrow"); row.type="button";
+    row.appendChild(h("span","d",day.label));
+    row.appendChild(h("span","m",day.sub.replace(/\s*\+\s*/g," & ")));
+    row.appendChild(h("span","st",w.status==="terminé"?"✓":w.status==="manqué"?"—":"·"));
+    row.onclick=()=>{ currentView="seances"; currentDay=w.key; freeMode=false; setHash(); render(); };
+    listBox.appendChild(row);
+  });
+  grid2.appendChild(listBox);
 
   const ph=((store.profile&&store.profile.poidsHistory)||[]).slice()
     .filter(e=>e&&e.date&&Number(e.poids)>0).sort((a,b)=>a.date<b.date?-1:1);
@@ -957,88 +1021,6 @@ function renderAccueil(){
     weightBox.appendChild(go);
   }
   grid2.appendChild(weightBox);
-
-  /* --- Volume (61,8 %) + max développé / régularité (38,2 %) --- */
-  const sec3=brSection(root,.21);
-  const grid3=h("div","br-grid"); sec3.appendChild(grid3);
-
-  const mon=mondayOf(new Date());
-  const dayNames=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
-  const perDay=dayNames.map((name,i)=>{
-    const d=new Date(mon); d.setDate(d.getDate()+i);
-    const iso=localISO(d);
-    const vol=history.filter(s=>s.date===iso).reduce((a,s)=>a+sessionVolume(s),0);
-    return {name,iso,vol:Math.round(vol)};
-  });
-  const totalVol=perDay.reduce((a,d)=>a+d.vol,0);
-  const lastWeekVol=weekStats(-1).volume;
-  const volBox=h("div","mn-box");
-  volBox.appendChild(h("p","br-lbl","Volume semaine"));
-  const volNum=h("p","mn-num"); volBox.appendChild(volNum);
-  if(totalVol>=1000) animateCount(volNum,totalVol/1000,1," t");
-  else animateCount(volNum,totalVol,0," kg");
-  if(lastWeekVol>0&&totalVol>0){
-    const pct=Math.round((totalVol-lastWeekVol)/lastWeekVol*100);
-    volBox.appendChild(h("p","mn-sub",(pct>0?"+":"")+pct+" % vs sem. dern."));
-  }
-  const maxVol=Math.max(...perDay.map(d=>d.vol),1);
-  perDay.forEach(d=>{
-    const row=h("div","br-day"+(d.vol===maxVol&&d.vol>0?" best":""));
-    row.appendChild(h("span",null,d.name));
-    row.appendChild(h("span","v",d.vol>0?frNum(d.vol)+" kg":(d.iso>today?"·":"repos")));
-    const bar=h("div","bar"); const fill=h("i");
-    fill.style.setProperty("--w",Math.round(d.vol/maxVol*100)+"%");
-    bar.appendChild(fill); row.appendChild(bar);
-    volBox.appendChild(row);
-  });
-  grid3.appendChild(volBox);
-
-  const sideBox=h("div","mn-stack");
-  const bench=history.flatMap(s=>(s.exercises||[])
-    .filter(e=>e.name==="Développé couché"&&e.weight!=null&&(e.setsDone||0)>=1)
-    .map(e=>Number(e.weight)*(1+(Number(e.reps)||1)/30)));
-  const benchBox=h("div","mn-box");
-  benchBox.appendChild(h("p","br-lbl","Développé max"));
-  if(bench.length){
-    const est=Math.round(Math.max(...bench)*2)/2;
-    const a=h("p","mn-num"); benchBox.appendChild(a);
-    animateCount(a,est,est%1?1:0," kg");
-    benchBox.appendChild(h("p","mn-sub","estimé · 1 rep"));
-  } else {
-    benchBox.appendChild(h("p","mn-num","—"));
-  }
-  sideBox.appendChild(benchBox);
-
-  const trained=new Set(history.map(s=>s.date));
-  let streak=0;
-  for(let w=0;w<52;w++){
-    const stats=weekStats(-w);
-    if(stats.sessions>=DAY_ORDER.length) streak++;
-    else if(w===0) continue;
-    else break;
-  }
-  const streakBox=h("div","mn-box");
-  streakBox.appendChild(h("p","br-lbl","Régularité"));
-  const streakNum=h("p","mn-num"); streakBox.appendChild(streakNum);
-  animateCount(streakNum,streak,0," sem.");
-  streakBox.appendChild(h("p","mn-sub","objectif tenu"));
-  sideBox.appendChild(streakBox);
-  grid3.appendChild(sideBox);
-
-  /* --- Calendrier ✓, 2 semaines, pleine largeur --- */
-  const sec4=brSection(root,.26);
-  sec4.appendChild(h("p","br-lbl","14 derniers jours"));
-  const cal=h("div","br-cal");
-  ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(d=>cal.appendChild(h("span","d",d)));
-  const startMon=mondayOf(new Date()); startMon.setDate(startMon.getDate()-7);
-  for(let i=0;i<14;i++){
-    const d=new Date(startMon); d.setDate(d.getDate()+i);
-    const iso=localISO(d);
-    const cell=h("span","c"+(trained.has(iso)?" done":"")+(iso===today?" today":""),trained.has(iso)?"✓":"·");
-    cell.title=fmtDateLong(iso)+(trained.has(iso)?" : entraînement fait":"");
-    cal.appendChild(cell);
-  }
-  sec4.appendChild(cal);
 
   /* --- Records --- */
   const records=computeRecords();
