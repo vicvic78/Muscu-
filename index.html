@@ -297,30 +297,6 @@ select{font-size:16px}
   .br-day{grid-template-columns:64px 1fr 76px;gap:8px}
 }
 
-/* Séances : blocs alternés au nombre d'or (image 38,2 % / texte 61,8 %) */
-.ex-block{display:grid;grid-template-columns:38.2% 61.8%;margin-bottom:13px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
-.ex-block.flip{grid-template-columns:61.8% 38.2%}
-.ex-block .ex-media{border:1px solid var(--border);background:#ffffff;display:flex;align-items:center;justify-content:center;min-height:100%}
-.ex-block.flip .ex-media{order:2}
-.ex-block .ex-media img{width:100%;height:100%;object-fit:contain;display:block}
-.ex-block .ex-media .no-img{
-  width:100%;height:100%;min-height:130px;background:var(--panel);color:var(--muted);
-  display:flex;align-items:center;justify-content:center;text-align:center;
-  font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:13px;line-height:1.7;
-}
-.ex-block .ex-body{border:1px solid var(--border);border-left:none;padding:13px}
-.ex-block.flip .ex-body{border-left:1px solid var(--border);border-right:none;order:1}
-.ex-block .ex-load{text-align:left;margin-top:8px}
-.ex-block .load-val{text-align:left}
-.ex-block .sets{flex-wrap:wrap}
-.ex-block .chip{flex:1 1 30%}
-.daily-block{display:grid;grid-template-columns:38.2% 61.8%;margin-bottom:13px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
-.daily-block.flip{grid-template-columns:61.8% 38.2%}
-.daily-block .ex-media{border:1px solid var(--border);background:#ffffff;display:flex;align-items:center;justify-content:center}
-.daily-block.flip .ex-media{order:2}
-.daily-block .ex-media img{width:100%;height:100%;object-fit:contain;display:block}
-.daily-block .ex-body{border:1px solid var(--border);border-left:none;padding:13px}
-.daily-block.flip .ex-body{border-left:1px solid var(--border);border-right:none;order:1}
 </style>
 
 <body data-theme="brutaliste">
@@ -990,20 +966,16 @@ function renderSeances(){
     intro.appendChild(h("p","ex-name","Routine quotidienne"));
     intro.appendChild(h("p","ex-meta","À faire chaque jour · même les jours sans séance"));
     root.appendChild(intro);
-    [{key:"pompes",name:"Pompes",count:"10 répétitions"},{key:"abdos",name:"Abdos",count:"10 répétitions"}].forEach((item,itemIdx)=>{
-      const card=h("div","daily-block"+(itemIdx%2?" flip":""));
-      const media=h("div","ex-media");
-      if(DAILY_IMAGES[item.key]){ const img=h("img"); img.src=DAILY_IMAGES[item.key]; img.alt="Illustration : "+item.name; img.loading="lazy"; media.appendChild(img); }
-      else media.appendChild(h("div","no-img",item.name));
-      card.appendChild(media);
-      const body=h("div","ex-body"); card.appendChild(body);
+    [{key:"pompes",name:"Pompes",count:"10 répétitions"},{key:"abdos",name:"Abdos",count:"10 répétitions"}].forEach(item=>{
+      const card=h("div","card glass");
+      if(DAILY_IMAGES[item.key]){ const img=h("img","ex-img"); img.src=DAILY_IMAGES[item.key]; img.alt="Illustration : "+item.name; img.loading="lazy"; card.appendChild(img); }
       const row=h("div","ex-row"); const left=h("div");
       left.appendChild(h("p","ex-name",item.name)); left.appendChild(h("p","ex-meta",item.count)); row.appendChild(left);
       const check=h("button","btn sm" ,state[item.key]?"✓ Fait":"À faire");
       check.style.minWidth="94px"; check.style.background=state[item.key]?"var(--secondary)":"var(--primary)";
       if(state[item.key]) check.style.color="var(--text)";
       check.onclick=()=>{setDailyState(item.key,!dailyState()[item.key]);renderSeances();};
-      row.appendChild(check); body.appendChild(row); root.appendChild(card);
+      row.appendChild(check); card.appendChild(row); root.appendChild(card);
     });
     const done=Object.values(state).filter(Boolean).length;
     const summary=h("div","card glass");
@@ -1024,13 +996,10 @@ function renderSeances(){
     if(st.done.length>ex.sets) st.done=st.done.slice(0,ex.sets);
     totalSets+=ex.sets;
 
-    const card=h("div","ex-block"+(exIdx%2?" flip":""));
+    const card=h("div","card glass");
+    card.style.animation="br-slide .55s cubic-bezier(.16,1,.3,1) both";
     card.style.animationDelay=(exIdx*0.08)+"s";
-    const media=h("div","ex-media");
-    if(EX_IMAGES[ex.name]){ const img=h("img"); img.src=EX_IMAGES[ex.name]; img.alt="Illustration : "+ex.name; img.loading="lazy"; media.appendChild(img); }
-    else media.appendChild(h("div","no-img",ex.name));
-    card.appendChild(media);
-    const body=h("div","ex-body"); card.appendChild(body);
+    if(EX_IMAGES[ex.name]){ const img=h("img","ex-img"); img.src=EX_IMAGES[ex.name]; img.alt="Illustration : "+ex.name; img.loading="lazy"; card.appendChild(img); }
 
     const row=h("div","ex-row");
     const left=h("div");
@@ -1054,7 +1023,7 @@ function renderSeances(){
         srow.appendChild(sb); loadWrap.appendChild(srow);
       }
     }
-    row.appendChild(loadWrap); body.appendChild(row);
+    row.appendChild(loadWrap); card.appendChild(row);
 
     const sets=h("div","sets");
     for(let i=0;i<ex.sets;i++){
@@ -1071,12 +1040,12 @@ function renderSeances(){
       };
       sets.appendChild(chip);
     }
-    body.appendChild(sets);
+    card.appendChild(sets);
 
     const rest=h("button","rest",`Repos ${ex.rest}s`); rest.type="button";
     rest.dataset.running="0"; rest.dataset.base=`Repos ${ex.rest}s`;
     rest.onclick=()=>startTimer(rest,ex.rest);
-    body.appendChild(rest);
+    card.appendChild(rest);
 
     const edit=h("div","edit-actions");
     const editBtn=h("button","btn ghost sm","Séries / reps");
@@ -1093,7 +1062,7 @@ function renderSeances(){
       if(freeMode) freeExos.splice(exIdx,1); else day.exos.splice(exIdx,1);
       save(); renderSeances();
     };
-    edit.appendChild(delBtn); body.appendChild(edit);
+    edit.appendChild(delBtn); card.appendChild(edit);
     root.appendChild(card);
   });
 
