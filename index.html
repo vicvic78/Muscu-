@@ -305,18 +305,6 @@ select{font-size:16px}
 .br-day .bar{grid-column:1/-1;order:3}
 .br-day .v{order:2}
 
-/* Historique : disposition dorée, pas de ligne par ligne */
-.hist-top{display:grid;grid-template-columns:1.618fr 1fr;gap:21px;margin-bottom:21px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
-.hist-top .big{font-size:34px;font-weight:700;line-height:1.1}
-.hist-top .lbl{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:8px}
-.hist-top .side{border-left:2px solid var(--text);padding-left:13px;font-size:12.5px;color:var(--muted);line-height:1.7}
-.hist-top .side b{color:var(--text)}
-.hist-list{display:grid;grid-template-columns:1.618fr 1fr;gap:13px}
-.hist-list .hist-item{margin-bottom:0;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
-.hist-list .hist-item.open{grid-column:1/-1}
-.hist-list .hist-item .row{flex-direction:column;align-items:flex-start;gap:5px}
-@media (max-width:380px){.hist-list{gap:8px}.br-grid{gap:13px}}
-
 /* Profil adouci : sans-serif, gris doux, formes carrées, grille dorée */
 #view-profil{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#e8e8e8}
 #view-profil .card,#view-profil .glass{background:#161616;border:1px solid #262626;padding:21px;margin-bottom:0}
@@ -348,6 +336,55 @@ select{font-size:16px}
 .prof-fields .field{margin-bottom:0}
 .prof-fields .wide{grid-column:1/-1}
 @media (max-width:380px){.prof-grid{gap:13px}.prof-fields{gap:8px}}
+
+/* ===== Aide : coach muscu local (moteur de règles, sans IA ni réseau) ===== */
+.aide-intro{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 0 13px}
+.aide-intro b{color:var(--text)}
+.glyph-wrap{border:1px solid var(--border);margin-bottom:21px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
+.glyph-wrap canvas{display:block;width:100%;height:110px;background:var(--bg)}
+.glyph-status{
+  display:flex;justify-content:space-between;gap:13px;padding:8px 13px;
+  border-top:1px solid var(--border-soft);font-size:10.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--muted);
+}
+.glyph-status .word{color:var(--text);animation:br-rise .5s cubic-bezier(.16,1,.3,1) both}
+.aide-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:21px}
+.aide-chip{
+  background:transparent;border:1px solid var(--border);color:var(--text);
+  padding:10px 13px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:44px;
+  transition:transform .12s;text-align:left;
+}
+.aide-chip:active{transform:translate(2px,2px)}
+.aide-msg{margin-bottom:21px;font-size:13.5px;line-height:1.65;animation:br-slide .45s cubic-bezier(.16,1,.3,1) both;white-space:pre-line;overflow-wrap:anywhere}
+.aide-msg .who{font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin:0 0 5px;font-weight:700}
+.aide-msg.me{border-left:2px solid var(--faint);padding-left:13px}
+.aide-msg.coach{border-left:2px solid var(--text);padding-left:13px}
+.aide-plan{border:1px solid var(--border);margin-top:13px;white-space:normal}
+.aide-plan .row{
+  display:flex;justify-content:space-between;gap:13px;padding:10px 13px;
+  border-bottom:1px solid var(--border-soft);font-size:13px;
+}
+.aide-plan .row:last-child{border-bottom:none}
+.aide-plan .row span{color:var(--muted)}
+.aide-plan .row b{font-variant-numeric:tabular-nums;text-align:right}
+.aide-apply{margin-top:13px}
+.aide-form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:34px}
+.aide-form.has-mic{grid-template-columns:1fr auto auto}
+.aide-form label{grid-column:1/-1;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.aide-form input{
+  width:100%;padding:13px;border:1px solid var(--border);background:var(--input);
+  color:var(--text);font-size:16px;font-family:inherit;min-height:52px;
+}
+.aide-form input:focus{border-color:var(--text);outline:none}
+.aide-form button{
+  background:var(--primary);color:var(--primary-fg);border:1px solid var(--primary);
+  padding:0 21px;font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;min-height:52px;transition:transform .12s;
+}
+.aide-form button:active{transform:translate(2px,2px)}
+.aide-form button.mic{background:transparent;color:var(--text);border:1px solid var(--border);padding:0 13px}
+.aide-form button.mic.listening{background:var(--primary);color:var(--primary-fg)}
+@media (max-width:380px){.glyph-wrap canvas{height:89px}}
 </style>
 
 <body data-theme="brutaliste">
@@ -359,7 +396,7 @@ select{font-size:16px}
 <main>
   <div class="view" id="view-accueil"></div>
   <div class="view" id="view-seances"></div>
-  <div class="view" id="view-historique"></div>
+  <div class="view" id="view-aide"></div>
   <div class="view" id="view-profil"></div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -368,8 +405,8 @@ select{font-size:16px}
 </nav>
 <script>
 
-const VIEW_ORDER = ["accueil","seances","historique","profil"];
-const VIEW_LABELS = {accueil:"Accueil", seances:"Séances", historique:"Historique", profil:"Profil"};
+const VIEW_ORDER = ["accueil","seances","aide","profil"];
+const VIEW_LABELS = {accueil:"Accueil", seances:"Séances", aide:"Aide", profil:"Profil"};
 const DAY_ORDER = ["lundi","mercredi","vendredi"];
 const DAILY_KEY = "prog-musculation-quotidien-v1";
 function dailyState(){
@@ -438,7 +475,7 @@ const KEY_SETTINGS = "prog-musculation-settings-v1";
 function h(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 function localISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");} function todayStr(){ return localISO(new Date()); }
 function clampNum(v,min,max,dflt){const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):(dflt??min);}
-function sanitizeStore(d){const out={exos:{},profile:{},history:[],program:(d.program&&typeof d.program==="object")?d.program:null};if(d.exos&&typeof d.exos==="object")for(const[k,v]of Object.entries(d.exos)){if(v&&typeof v==="object")out.exos[String(k).slice(0,80)]={weight:v.weight==null?null:clampNum(v.weight,0,500,null),done:Array.isArray(v.done)?v.done.slice(0,10).map(Boolean):[false,false,false],date:typeof v.date==="string"?v.date.slice(0,10):null};}if(d.profile&&typeof d.profile==="object"){for(const[k,v]of Object.entries(d.profile)){if(typeof v==="number")out.profile[k]=clampNum(v,0,1000,0);else if(typeof v==="string")out.profile[k]=v.slice(0,100);else if(typeof v==="boolean")out.profile[k]=v;else if(Array.isArray(v))out.profile[k]=v.slice(0,200).map(x=>x&&typeof x==="object"?{date:String(x.date||"").slice(0,10),poids:clampNum(x.poids??x.weight,0,500,0)}:clampNum(x,0,500,0));}}if(Array.isArray(d.history))out.history=d.history.slice(0,2000).filter(x=>x&&typeof x==="object");return out;}
+function sanitizeStore(d){const out={exos:{},profile:{},history:[],program:(d.program&&typeof d.program==="object")?d.program:null};if(d.exos&&typeof d.exos==="object")for(const[k,v]of Object.entries(d.exos)){if(v&&typeof v==="object")out.exos[String(k).slice(0,80)]={weight:v.weight==null?null:clampNum(v.weight,0,500,null),done:Array.isArray(v.done)?v.done.slice(0,10).map(Boolean):[false,false,false],date:typeof v.date==="string"?v.date.slice(0,10):null};}if(d.profile&&typeof d.profile==="object"){for(const[k,v]of Object.entries(d.profile)){if(typeof v==="number")out.profile[k]=clampNum(v,0,1000,0);else if(typeof v==="string")out.profile[k]=v.slice(0,100);else if(typeof v==="boolean")out.profile[k]=v;else if(Array.isArray(v))out.profile[k]=v.slice(0,200).map(x=>x&&typeof x==="object"?{date:String(x.date||"").slice(0,10),poids:clampNum(x.poids??x.weight,0,500,0)}:clampNum(x,0,500,0));}}if(Array.isArray(d.history))out.history=d.history.slice(0,2000).filter(x=>x&&typeof x==="object");if(d.coachPlan&&typeof d.coachPlan==="object")out.coachPlan={exercise:String(d.coachPlan.exercise||"").slice(0,80),weeks:Array.isArray(d.coachPlan.weeks)?d.coachPlan.weeks.slice(0,8):[],appliedAt:String(d.coachPlan.appliedAt||"").slice(0,10),currentWeek:clampNum(d.coachPlan.currentWeek,1,8,1)};return out;}
 function fmtDate(iso){ return new Date(iso+"T00:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}); }
 function fmtDateLong(iso){ return new Date(iso+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"short"}); }
 function uid(){ return "ex"+Math.random().toString(36).slice(2,9); }
@@ -462,9 +499,9 @@ function durationSince(dateIso){
   return years+" an"+(years>1?"s":"")+(rem?` et ${rem} mois`:"");
 }
 
-let store = { exos:{}, profile:{}, history:[], program:null };
+let store = { exos:{}, profile:{}, history:[], program:null, coachPlan:null };
 let settings = { theme:"brutaliste", sounds:true };
-let freeMode=false, freeExos=[], histFilter="all", resetArmed=false;
+let freeMode=false, freeExos=[], resetArmed=false;
 
 try{
   const raw=localStorage.getItem(KEY);
@@ -474,7 +511,8 @@ try{
       exos:p.exos&&typeof p.exos==="object"?p.exos:{},
       profile:p.profile&&typeof p.profile==="object"?p.profile:{},
       history:Array.isArray(p.history)?p.history:[],
-      program:p.program&&typeof p.program==="object"?p.program:null
+      program:p.program&&typeof p.program==="object"?p.program:null,
+      coachPlan:p.coachPlan&&typeof p.coachPlan==="object"?p.coachPlan:null
     };
   }
 }catch(e){}
@@ -615,7 +653,11 @@ function swText(){
 function swTick(){ const el=document.getElementById("sw-time"); if(el) el.textContent=swText(); persistTimer(); }
 function resetTimer(){ swElapsed=0; swRunning=false; clearInterval(swIv); swIv=null; localStorage.removeItem(KEY_TIMER); }
 
-let currentView = VIEW_ORDER.includes((location.hash.split("/")[0]||"").replace("#","")) ? location.hash.split("/")[0].replace("#","") : "accueil";
+let currentView = (function(){
+  const v=(location.hash.split("/")[0]||"").replace("#","");
+  if(v==="historique") return "aide"; /* ancien onglet Historique remplacé par Aide */
+  return VIEW_ORDER.includes(v) ? v : "accueil";
+})();
 let currentDay = DAY_ORDER.includes(location.hash.split("/")[1]||"") ? location.hash.split("/")[1] : "lundi";
 function setHash(){ location.hash=currentView+(currentView==="seances"?"/"+currentDay:""); }
 
@@ -649,7 +691,7 @@ function render(){
   document.getElementById("hdr-title").textContent = currentView==="seances" ? (freeMode?"Séance libre":"Mes séances") : VIEW_LABELS[currentView];
   document.getElementById("hdr-sub").textContent = currentView==="seances"
     ? (freeMode?"Exercices au choix":"Dos · Pecs · Bras · Abdos")
-    : {accueil:"Tes muscles, ta prochaine séance", historique:"Toutes tes séances passées", profil:"Profil & réglages"}[currentView];
+    : {accueil:"Tes muscles, ta prochaine séance", aide:"Ton coach muscu, sans IA ni réseau", profil:"Profil & réglages"}[currentView];
   document.getElementById("day-seg").style.display = (currentView==="seances"&&!freeMode)?"flex":"none";
 
   mountSeg(document.getElementById("main-seg"), VIEW_ORDER.map(k=>({key:k,label:VIEW_LABELS[k]})), currentView, k=>{
@@ -664,7 +706,7 @@ function render(){
   document.getElementById("view-"+currentView).classList.add("show");
   if(currentView==="accueil") renderAccueil();
   if(currentView==="seances") renderSeances();
-  if(currentView==="historique") renderHistorique();
+  if(currentView==="aide") renderAide();
   if(currentView==="profil") renderProfil();
 }
 
@@ -1204,82 +1246,434 @@ function renderFinishSheet(root, day, isFree){
   sheet.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-function renderHistorique(){
-  const root=document.getElementById("view-historique"); root.innerHTML="";
-  if(!store.history.length){
-    const c=h("div","card glass");
-    c.appendChild(h("p","hero-title","Aucune séance"));
-    c.appendChild(h("p","hint","Termine une séance pour la retrouver ici."));
-    const b=h("button","btn","Aller aux séances");
-    b.style.marginTop="12px";
-    b.onclick=()=>{ currentView="seances"; setHash(); render(); };
-    c.appendChild(b);
-    root.appendChild(c); return;
+
+/* ===== Aide : coach muscu gratuit intégré =====
+   Moteur de règles 100 % local : aucune IA, aucune clé API, aucun réseau.
+   Il lit les vraies données de l'app (programme, historique, poids) et
+   répond en phrases claires. La conversation est gardée sur le téléphone
+   (clé séparée, 50 messages maximum). */
+const KEY_AIDE = "prog-musculation-aide-v1";
+let aideMessages = [];
+try{
+  const rawAide = JSON.parse(localStorage.getItem(KEY_AIDE)||"[]");
+  if(Array.isArray(rawAide)){
+    aideMessages = rawAide.filter(m=>m&&typeof m.text==="string"&&(m.role==="me"||m.role==="coach"))
+      .slice(-50).map(m=>({role:m.role,text:m.text.slice(0,4000),
+        plan:(m.plan&&typeof m.plan==="object"&&Array.isArray(m.plan.weeks))?m.plan:null}));
   }
-  const totalSets=store.history.reduce((a,s)=>a+(s.exercises||[]).reduce((x,e)=>x+(e.setsDone||0),0),0);
-  const lastSess=store.history[store.history.length-1];
-  const histTop=h("div","hist-top");
-  const histLeft=h("div");
-  histLeft.appendChild(h("div","big",String(store.history.length)));
-  histLeft.appendChild(h("div","lbl","séance"+(store.history.length>1?"s":"")+" enregistrée"+(store.history.length>1?"s":"")));
-  histTop.appendChild(histLeft);
-  const histSide=h("div","side");
-  const sideB=h("b",null,totalSets+" séries"); histSide.appendChild(sideB);
-  histSide.appendChild(document.createTextNode(" terminées au total."));
-  histSide.appendChild(document.createElement("br"));
-  histSide.appendChild(document.createTextNode("Dernière séance : "+fmtDateLong(lastSess.date)+"."));
-  histSide.appendChild(document.createElement("br"));
-  histSide.appendChild(document.createTextNode("Touche une séance pour voir le détail."));
-  histTop.appendChild(histSide);
-  root.appendChild(histTop);
-  const filtWrap=h("div","filter-chips");
-  ["all","lundi","mercredi","vendredi","libre"].forEach(f=>{
-    const label=f==="all"?"Tout":f.charAt(0).toUpperCase()+f.slice(1);
-    const b=h("button","btn ghost sm"+(histFilter===f?" active":""), label);
-    b.onclick=()=>{ histFilter=f; renderHistorique(); };
-    filtWrap.appendChild(b);
+}catch(e){}
+let aideThinking=false, aideListening=false, aideDraft="", aideGlyphStop=null;
+
+function aideSave(){
+  aideMessages=aideMessages.slice(-50);
+  try{ localStorage.setItem(KEY_AIDE, JSON.stringify(aideMessages)); }catch(e){}
+}
+function aideNorm(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function aideBodyWeight(){
+  const ph=((store.profile&&store.profile.poidsHistory)||[])
+    .filter(e=>e&&Number(e.poids)>0).sort((a,b)=>a.date<b.date?-1:1);
+  if(ph.length) return Number(ph[ph.length-1].poids);
+  const w=parseFloat(store.profile&&store.profile.poids);
+  return w>0?w:null;
+}
+const AIDE_ALIASES=[
+  [/developpe|bench/,"Développé couché"],
+  [/souleve de terre|deadlift/,"Soulevé de terre"],
+  [/squat/,"Squat"],
+  [/rowing/,"Rowing barre"],
+  [/tirage/,"Tirage vertical"],
+  [/traction/,"Tractions"],
+  [/curl haltere/,"Curl haltères"],
+  [/curl|biceps/,"Curl barre"],
+  [/triceps|extension/,"Extension triceps"],
+  [/pompe/,"Pompes"],
+  [/ecarte/,"Écarté haltères"],
+  [/crunch|abdo/,"Crunch"],
+  [/planche/,"Planche"],
+  [/releve de jambe/,"Relevés de jambes"]
+];
+function aideFindExercise(q){
+  for(const [re,name] of AIDE_ALIASES){ if(re.test(q)) return name; }
+  const names=new Set(EXERCISE_LIB.map(e=>e.name));
+  Object.values(DAYS).forEach(d=>d.exos.forEach(e=>names.add(e.name)));
+  for(const name of names){ if(q.includes(aideNorm(name))) return name; }
+  return null;
+}
+function aideExerciseData(name){
+  const occurrences=[];
+  Object.keys(DAYS).forEach(dayKey=>DAYS[dayKey].exos.forEach(ex=>{
+    if(ex.name===name) occurrences.push({dayKey,ex});
+  }));
+  const lib=EXERCISE_LIB.find(e=>e.name===name);
+  const first=occurrences.length?occurrences[0].ex:null;
+  const bw=first?!!first.bw:(lib?!!lib.bw:false);
+  let weight=null;
+  if(first&&store.exos[first.id]&&store.exos[first.id].weight!=null) weight=Number(store.exos[first.id].weight);
+  if(weight==null&&first&&first.weight!=null) weight=Number(first.weight);
+  const hist=weightHistory(name,10);
+  if(weight==null&&hist.length) weight=hist[hist.length-1].weight;
+  if(weight==null&&lib&&lib.defaultWeight!=null) weight=lib.defaultWeight;
+  return {
+    name, occurrences, bw, weight:(weight!=null&&weight>0)?weight:null,
+    sets:first?first.sets:(lib?lib.defaultSets:3),
+    reps:first?first.reps:(lib?lib.defaultReps:10),
+    unit:first&&first.unit?first.unit:(lib&&lib.unit?lib.unit:"kg"),
+    history:hist
+  };
+}
+function aideRoundHalf(n){ return Math.round(n*2)/2; }
+function aideBuildPlan(data, baseWeight){
+  const sets=Math.max(1,Math.min(10,data.sets||3));
+  const reps=Math.max(1,Math.min(100,data.reps||10));
+  if(data.bw){
+    return {exercise:data.name,bw:true,weeks:[0,1,2,3].map(i=>({
+      label:"Semaine "+(i+1),sets,reps:reps+i,weight:null
+    }))};
+  }
+  const w=aideRoundHalf(baseWeight);
+  return {exercise:data.name,bw:false,weeks:[
+    {label:"Semaine 1",sets,reps,weight:w},
+    {label:"Semaine 2",sets,reps:reps+1,weight:w},
+    {label:"Semaine 3",sets,reps,weight:aideRoundHalf(w+2.5)},
+    {label:"Semaine 4",sets,reps:reps+1,weight:aideRoundHalf(w+2.5)}
+  ]};
+}
+function aidePlanText(plan){
+  return plan.weeks.map(wk=>wk.label+" : "+(wk.weight!=null?frNum(wk.weight,wk.weight%1?1:0)+" kg · ":"")+wk.sets+" séries de "+wk.reps+" répétitions").join("\n");
+}
+function aideProgressionAnswer(raw,q){
+  let name=aideFindExercise(q);
+  let assumed=false;
+  if(!name){
+    const history=store.history.slice().sort((a,b)=>a.date<b.date?-1:1);
+    for(let i=history.length-1;i>=0&&!name;i--){
+      const found=(history[i].exercises||[]).find(e=>e.weight!=null&&(e.setsDone||0)>=1);
+      if(found) name=found.name;
+    }
+    if(!name) name="Développé couché";
+    assumed=true;
+  }
+  const data=aideExerciseData(name);
+  const citedWeight=q.match(/(\d+(?:[.,]\d+)?)\s*kg/);
+  const citedWeeks=q.match(/(\d+)\s*semaines?/);
+  const weeks=citedWeeks?parseInt(citedWeeks[1],10):null;
+  const baseWeight=citedWeight?parseFloat(citedWeight[1].replace(",",".")):data.weight;
+  const lowName=name.charAt(0).toLowerCase()+name.slice(1);
+
+  if(!data.bw&&!baseWeight){
+    return {text:"Je n'ai pas encore ton poids actuel au "+lowName+" dans l'app. Dis-moi par exemple : « je suis à 40 kg au "+lowName+" depuis 3 semaines », et je te calculerai le plan des 4 prochaines semaines."};
+  }
+  const plan=aideBuildPlan(data,baseWeight);
+  const lines=[];
+  if(assumed) lines.push("Je pars sur le "+lowName+" (dis-moi si tu parlais d'un autre exercice).");
+  if(weeks&&weeks>=3){
+    lines.push("Rester "+weeks+" semaines au même poids, c'est un plateau classique : ton corps s'est habitué. On casse ça avec une progression en escalier, sans sauter d'étape.");
+  } else if(weeks){
+    lines.push("Après "+weeks+" semaine"+(weeks>1?"s":"")+", c'est normal de ne pas encore monter. Voici comment avancer proprement, en escalier.");
+  } else {
+    lines.push("Voici un plan simple et efficace pour les 4 prochaines semaines au "+lowName+".");
+  }
+  if(citedWeight&&!data.bw) lines.push("Je pars des "+frNum(baseWeight,baseWeight%1?1:0)+" kg que tu m'as donnés.");
+  else if(data.history.length&&!data.bw) lines.push("Je pars de ton poids actuel dans l'app : "+frNum(baseWeight,baseWeight%1?1:0)+" kg.");
+  lines.push("Le principe : d'abord tu ajoutes des répétitions au même poids, ensuite seulement tu montes le poids de 2,5 kg et tu redescends les répétitions.");
+  if(weeks&&weeks>=4&&!data.bw){
+    const deload=aideRoundHalf(baseWeight*0.92);
+    lines.push("Si tu te sens très fatigué, tu peux d'abord faire une semaine plus légère à "+frNum(deload,deload%1?1:0)+" kg (environ 8 % de moins), puis commencer le plan. C'est optionnel.");
+  }
+  lines.push("Règle simple : si tu rates la dernière série 2 séances de suite, redescends de 5 kg et repars de là. Et pour prendre du muscle, mange assez : "+(aideBodyWeight()?("environ "+Math.round(aideBodyWeight()*2)+" g de protéines par jour pour ton poids."):"vise environ 2 g de protéines par kilo de poids de corps et par jour."));
+  if(data.occurrences.length){
+    lines.push("Tu peux appliquer la semaine 1 directement dans ta page Séances avec le bouton ci-dessous. Rien ne change tant que tu ne touches pas le bouton.");
+  } else {
+    lines.push("Cet exercice n'est pas dans ton programme actuel, donc je ne peux pas l'appliquer automatiquement. Ajoute-le d'abord dans la page Séances si tu veux le suivre.");
+  }
+  return {text:lines.join("\n\n"),plan};
+}
+function aideProteinAnswer(){
+  const bw=aideBodyWeight();
+  if(!bw){
+    return {text:"Je ne connais pas encore ton poids : ajoute-le dans ton profil et je te donnerai le chiffre exact.\n\nEn attendant, la règle pour prendre du muscle : environ 2 g de protéines par kilo de poids de corps, chaque jour. Exemple, pas ton chiffre : à 60 kg, ça fait environ 120 g par jour."};
+  }
+  const grams=Math.round(bw*2);
+  return {text:"Pour ton poids ("+frNum(bw,1)+" kg) et ton objectif prendre du muscle, vise environ "+grams+" g de protéines par jour.\n\nPour y arriver sans te prendre la tête : une source de protéines à chaque repas (viande, poisson, œufs, yaourt grec, fromage blanc, lait, lentilles) + un goûter protéiné l'après-midi.\n\nCe n'est pas grave si un jour tu es un peu en dessous : c'est la moyenne sur la semaine qui compte."};
+}
+function aideRecoveryAnswer(){
+  const history=store.history.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const last=history[history.length-1];
+  if(!last){
+    return {text:"Je n'ai pas encore de séance enregistrée, donc je ne peux pas savoir quels muscles sont en repos. Après ta première séance terminée dans l'app, je pourrai te répondre précisément."};
+  }
+  const today=todayStr();
+  const since=daysBetween(last.date,today);
+  const muscles=[];
+  (last.exercises||[]).forEach(e=>{
+    if((e.setsDone||0)<1) return;
+    const m=muscleOf(e.name);
+    if(!muscles.includes(m)) muscles.push(m);
   });
-  root.appendChild(filtWrap);
-  const filtered=store.history.slice().reverse().filter(s=>{
-    if(histFilter==="all") return true;
-    if(histFilter==="libre") return s.free||s.day==="libre";
-    return s.day===histFilter;
+  const dayName=new Date(last.date+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
+  if(!muscles.length) return {text:"Ta dernière séance ("+dayName+") ne contient aucun exercice terminé, donc rien à récupérer de ce côté-là."};
+  if(since>=2){
+    return {text:"Ta dernière séance, c'était "+dayName+" : "+muscles.join(", ").toLowerCase()+". Ça fait "+since+" jours, donc ces muscles sont récupérés. Tu peux les retravailler."};
+  }
+  const reste=2-since;
+  return {text:"Ta dernière séance, c'était "+dayName+" : "+muscles.join(", ").toLowerCase()+". Laisse encore "+reste+" jour"+(reste>1?"s":"")+" de repos à ces muscles (environ 48 heures après la séance).\n\nEn attendant, tu peux travailler d'autres muscles, dormir assez et manger des protéines : c'est pendant le repos que le muscle se construit."};
+}
+function aideMuscleAnswer(){
+  const bw=aideBodyWeight();
+  const lines=[
+    "Pour prendre du muscle, il y a 4 choses qui comptent vraiment :",
+    "1. T'entraîner régulièrement et monter petit à petit (plus de répétitions, puis plus de poids). Demande-moi « quels poids les prochaines semaines ? » et je te fais le plan.",
+    "2. Manger un peu plus que ta faim, avec assez de protéines : "+(bw?("environ "+Math.round(bw*2)+" g par jour pour ton poids ("+frNum(bw,1)+" kg)."):"environ 2 g par kilo de poids de corps et par jour."),
+    "3. Dormir assez : c'est la nuit que le muscle se répare.",
+    "4. Laisser environ 48 heures de repos à chaque muscle avant de le retravailler."
+  ];
+  return {text:lines.join("\n\n")};
+}
+function aideHelpAnswer(){
+  return {text:"Je suis ton coach intégré : je réponds avec tes vraies données (programme, séances, poids), directement sur ton téléphone, sans IA et sans internet.\n\nJe sais faire :\n• Un plan de poids sur 4 semaines pour un exercice, et l'appliquer dans Séances si tu valides.\n• T'aider si tu stagnes sur un exercice.\n• Calculer tes protéines par jour.\n• Te dire quels muscles sont récupérés.\n• T'expliquer comment prendre du muscle.\n\nEssaie par exemple : « je suis à 68 kg au développé couché depuis 5 semaines »."};
+}
+function coachAnswer(raw){
+  const q=aideNorm(raw);
+  if(/proteine|nutrition|manger|alimentation|calorie|repas|gouter/.test(q)) return aideProteinAnswer();
+  if(/recuper|repos|fatigue|courbature|dormir|sommeil/.test(q)) return aideRecoveryAnswer();
+  if(/stagne|plateau|bloque|progresse plus|meme poids|n avance|avance plus/.test(q)) return aideProgressionAnswer(raw,q);
+  if(/prochain|plan|augment|progress|semaines|programme|quel poids|quels poids|combien.*kg|monter/.test(q)) return aideProgressionAnswer(raw,q);
+  if(aideFindExercise(q)&&/kg|semaine|poids|serie|repetition/.test(q)) return aideProgressionAnswer(raw,q);
+  if(/prendre du muscle|masse|grossir|objectif|muscle/.test(q)) return aideMuscleAnswer();
+  if(/bonjour|salut|aide|que sais|tu sais faire|quoi faire/.test(q)) return aideHelpAnswer();
+  return {text:"Je n'ai pas compris cette question, et je préfère te le dire plutôt que d'inventer.\n\n"+aideHelpAnswer().text};
+}
+function aideApplyPlan(plan){
+  const data=aideExerciseData(plan.exercise);
+  if(!data.occurrences.length){
+    aideMessages.push({role:"coach",text:"Je ne peux pas appliquer ce plan : le "+plan.exercise.toLowerCase()+" n'est pas dans ton programme actuel. Ajoute-le dans la page Séances, puis redemande-moi le plan."});
+    aideSave(); renderAide(); return;
+  }
+  const wk=plan.weeks[0];
+  const target=wk.weight!=null?(frNum(wk.weight,wk.weight%1?1:0)+" kg, "):"";
+  if(!confirm("Appliquer la semaine 1 dans Séances ?\n\n"+plan.exercise+" : "+target+wk.sets+" séries de "+wk.reps+" répétitions.\nTes autres exercices ne changent pas.")) return;
+  try{ localStorage.setItem(KEY+"-backup", JSON.stringify(store)); }catch(e){}
+  data.occurrences.forEach(({ex})=>{
+    ex.sets=wk.sets; ex.reps=wk.reps;
+    if(wk.weight!=null){
+      ex.weight=wk.weight;
+      if(!store.exos[ex.id]) store.exos[ex.id]={weight:wk.weight,done:[false,false,false],date:todayStr()};
+      else store.exos[ex.id].weight=wk.weight;
+    }
   });
-  const sum=h("p","hint"); sum.textContent=filtered.length+" séance"+(filtered.length>1?"s":"")+" affichée"+(filtered.length>1?"s":"");
-  root.appendChild(sum);
-  const histList=h("div","hist-list"); root.appendChild(histList);
-  filtered.forEach((sess,sessIdx)=>{
-    const item=h("div","card glass hist-item"); item.style.animationDelay=((sessIdx%6)*0.06)+"s";
-    const top=h("div","row");
-    const dayLabel=(sess.free||sess.day==="libre")?"Libre":(DAYS[sess.day]?DAYS[sess.day].label:sess.day);
-    top.appendChild(h("div","hist-date",fmtDateLong(sess.date)+" · "+dayLabel));
-    const parts=[];
-    if(sess.duration) parts.push(sess.duration+" min");
-    const setsDone=(sess.exercises||[]).reduce((a,e)=>a+(e.setsDone||0),0);
-    if(setsDone) parts.push(setsDone+" séries");
-    if(sess.difficulte) parts.push("diff "+sess.difficulte+"/5");
-    top.appendChild(h("div","hist-meta",parts.join(" · ")));
-    item.appendChild(top);
-    let open=false;
-    item.setAttribute("role","button"); item.tabIndex=0; item.setAttribute("aria-expanded","false");
-    item.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); item.click(); } };
-    item.onclick=()=>{
-      open=!open; item.classList.toggle("open",open); item.setAttribute("aria-expanded",open?"true":"false");
-      const det=item.querySelector(".sheet-detail"); if(det) det.remove();
-      if(open){
-        const detail=h("div","sheet-detail");
-        (sess.exercises||[]).forEach(e=>{
-          const line=h("div","ex-line");
-          line.appendChild(h("span",null,e.name));
-          line.appendChild(h("span","hist-meta", e.weight!=null?`${e.setsDone}/${e.sets} × ${e.reps} @ ${e.weight} kg`:`${e.setsDone}/${e.sets} × ${e.reps}`));
-          detail.appendChild(line);
-        });
-        if(sess.note){ const n=h("p","hint"); n.textContent="Note : "+sess.note; detail.appendChild(n); }
-        item.appendChild(detail);
+  store.coachPlan={exercise:plan.exercise,weeks:plan.weeks,appliedAt:todayStr(),currentWeek:1};
+  save(true);
+  aideMessages.push({role:"coach",text:"C'est appliqué dans ta page Séances : "+plan.exercise.toLowerCase()+" à "+target+wk.sets+" séries de "+wk.reps+" répétitions pour cette semaine.\n\nQuand tu valides toutes les séries, passe à la semaine 2 du plan, et ainsi de suite. Une copie de sauvegarde de tes données a été gardée avant le changement."});
+  aideSave(); toast("Plan appliqué dans Séances"); renderAide();
+}
+
+/* Monticule de glyphes (inspiré de « Glyph Mound », adapté en vanilla) :
+   des caractères monospace qui montent pendant l'écoute / la réflexion. */
+function startGlyphMound(canvas,statusWord){
+  if(aideGlyphStop) aideGlyphStop();
+  const ctx=canvas.getContext("2d");
+  if(!ctx) return;
+  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const chars="01#*+=<>/\\|.:";
+  let raf=null,last=0,level=.35,visible=true,stopped=false;
+  const words=["J'analyse tes données…","Je calcule ton plan…","Je prépare la réponse…"];
+  let wordIdx=0,wordTimer=null;
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const w=canvas.clientWidth||320, hh=canvas.clientHeight||110;
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(hh*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {w,h:hh};
+  }
+  function draw(t){
+    const {w,h:hh}=resize();
+    ctx.clearRect(0,0,w,hh);
+    ctx.font="10px ui-monospace,SFMono-Regular,Menlo,monospace";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    const target=(aideThinking||aideListening)?1:.35;
+    level+=(target-level)*.06;
+    const cellW=9,cellH=11;
+    const cols=Math.floor(w/cellW),rows=Math.floor(hh/cellH);
+    const frame=Math.floor(t/90);
+    for(let c=0;c<cols;c++){
+      const x=(c+.5)*cellW;
+      const dx=(x-w/2)/(w*.30);
+      const mound=Math.exp(-dx*dx)*level;
+      const topRow=rows-1-Math.round(mound*(rows-2));
+      for(let r=topRow;r<rows;r++){
+        const seed=(c*374761393+r*668265263+frame*974634211)>>>0;
+        const rnd=((seed^(seed>>13))%1000)/1000;
+        if(rnd<.18) continue;
+        const depth=(r-topRow+1)/Math.max(1,rows-topRow);
+        const flicker=.55+.45*Math.sin(t/160+c*1.7+r*2.3);
+        ctx.fillStyle="rgba(242,242,242,"+Math.max(.06,Math.min(.95,depth*flicker)).toFixed(3)+")";
+        ctx.fillText(chars[seed%chars.length],x,(r+.5)*cellH);
       }
-    };
-    histList.appendChild(item);
+    }
+  }
+  function loop(t){
+    if(stopped) return;
+    raf=requestAnimationFrame(loop);
+    if(document.hidden||currentView!=="aide"||!visible||!canvas.isConnected) return;
+    if(t-last<50) return;
+    last=t; draw(t);
+  }
+  let observer=null;
+  if(window.IntersectionObserver){
+    observer=new IntersectionObserver(entries=>{ visible=entries[0].isIntersecting; },{threshold:.05});
+    observer.observe(canvas);
+  }
+  if(reduced){ level=.6; draw(0); }
+  else raf=requestAnimationFrame(loop);
+  if(statusWord&&!reduced){
+    wordTimer=setInterval(()=>{
+      if(!statusWord.isConnected){ clearInterval(wordTimer); return; }
+      if(aideThinking){
+        statusWord.textContent=words[wordIdx%words.length]; wordIdx++;
+        statusWord.classList.remove("word"); void statusWord.offsetWidth; statusWord.classList.add("word");
+      } else if(aideListening){
+        statusWord.textContent="Je t'écoute…";
+      } else {
+        statusWord.textContent="Prêt";
+      }
+    },900);
+  } else if(statusWord){
+    statusWord.textContent="Prêt";
+  }
+  aideGlyphStop=function(){
+    stopped=true;
+    if(raf) cancelAnimationFrame(raf);
+    if(wordTimer) clearInterval(wordTimer);
+    if(observer) observer.disconnect();
+  };
+}
+
+function aideAsk(rawText){
+  const text=String(rawText||"").trim();
+  if(!text||aideThinking) return;
+  aideMessages.push({role:"me",text:text.slice(0,1000)});
+  aideSave();
+  aideDraft="";
+  aideThinking=true;
+  renderAide();
+  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(()=>{
+    const answer=coachAnswer(text);
+    aideMessages.push({role:"coach",text:answer.text,plan:answer.plan||null});
+    aideThinking=false;
+    aideSave();
+    renderAide();
+    const msgs=document.getElementById("aide-messages");
+    if(msgs&&msgs.lastElementChild) msgs.lastElementChild.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+  },reduced?0:1100);
+}
+
+function renderAide(){
+  const root=document.getElementById("view-aide"); root.innerHTML="";
+  if(!aideMessages.length){
+    aideMessages.push({role:"coach",text:"Salut ! Je suis ton coach intégré. Je réponds avec tes vraies données, directement sur ton téléphone : pas d'IA, pas d'internet, pas de clé.\n\nDemande-moi un plan de poids, tes protéines, ou si tes muscles sont récupérés."});
+    aideSave();
+  }
+  const intro=h("p","aide-intro");
+  intro.appendChild(document.createTextNode("Coach muscu "));
+  intro.appendChild(h("b",null,"gratuit et local"));
+  intro.appendChild(document.createTextNode(" : il lit ton programme, tes séances et ton poids pour te répondre en phrases claires."));
+  root.appendChild(intro);
+
+  const glyphWrap=h("div","glyph-wrap");
+  const canvas=h("canvas"); canvas.setAttribute("aria-hidden","true");
+  glyphWrap.appendChild(canvas);
+  const status=h("div","glyph-status");
+  const statusWord=h("span","word",aideThinking?"Je réfléchis…":(aideListening?"Je t'écoute…":"Prêt"));
+  statusWord.id="aide-status-word";
+  status.appendChild(statusWord);
+  status.appendChild(h("span",null,"Sans IA · sans réseau"));
+  glyphWrap.appendChild(status);
+  root.appendChild(glyphWrap);
+
+  const chips=h("div","aide-chips");
+  ["Je stagne sur un exercice","Quels poids les prochaines semaines ?","Combien de protéines ?","Suis-je récupéré ?","Comment prendre du muscle ?"].forEach(q=>{
+    const b=h("button","aide-chip",q); b.type="button";
+    b.onclick=()=>aideAsk(q);
+    chips.appendChild(b);
   });
+  root.appendChild(chips);
+
+  const msgs=h("div"); msgs.id="aide-messages";
+  msgs.setAttribute("aria-live","polite");
+  aideMessages.forEach((m,idx)=>{
+    const wrap=h("div","aide-msg "+(m.role==="me"?"me":"coach"));
+    wrap.style.animationDelay=Math.min(idx,6)*0.05+"s";
+    wrap.appendChild(h("p","who",m.role==="me"?"Toi":"Coach"));
+    wrap.appendChild(document.createTextNode(m.text));
+    if(m.plan&&Array.isArray(m.plan.weeks)){
+      const planBox=h("div","aide-plan");
+      planBox.setAttribute("aria-label","Plan sur 4 semaines pour "+m.plan.exercise);
+      m.plan.weeks.forEach(wk=>{
+        const row=h("div","row");
+        row.appendChild(h("span",null,wk.label));
+        row.appendChild(h("b",null,(wk.weight!=null?frNum(wk.weight,wk.weight%1?1:0)+" kg · ":"")+wk.sets+" × "+wk.reps));
+        planBox.appendChild(row);
+      });
+      wrap.appendChild(planBox);
+      const apply=h("button","btn aide-apply","Appliquer dans Séances");
+      apply.type="button";
+      apply.onclick=()=>aideApplyPlan(m.plan);
+      wrap.appendChild(apply);
+    }
+    msgs.appendChild(wrap);
+  });
+  if(aideThinking){
+    const wrap=h("div","aide-msg coach");
+    wrap.appendChild(h("p","who","Coach"));
+    wrap.appendChild(document.createTextNode("Je réfléchis…"));
+    msgs.appendChild(wrap);
+  }
+  root.appendChild(msgs);
+
+  const form=h("form","aide-form");
+  const label=h("label",null,"Ta question muscu"); label.htmlFor="aide-input";
+  form.appendChild(label);
+  const input=h("input"); input.id="aide-input"; input.type="text";
+  input.placeholder="Ex. : je suis à 68 kg au développé couché depuis 5 semaines";
+  input.value=aideDraft;
+  input.setAttribute("autocomplete","off");
+  input.oninput=()=>{ aideDraft=input.value; };
+  form.appendChild(input);
+
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    form.classList.add("has-mic");
+    const mic=h("button","mic"+(aideListening?" listening":""),aideListening?"Écoute…":"Micro");
+    mic.type="button";
+    mic.setAttribute("aria-label","Dicter ta question au micro");
+    mic.onclick=()=>{
+      try{
+        const rec=new SR();
+        rec.lang="fr-FR"; rec.interimResults=false; rec.maxAlternatives=1;
+        aideListening=true; renderAide();
+        rec.onresult=e=>{
+          const said=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";
+          aideListening=false;
+          if(said){ aideDraft=said; }
+          renderAide();
+          const inp=document.getElementById("aide-input"); if(inp) inp.focus();
+        };
+        rec.onerror=()=>{ aideListening=false; toast("Dictée indisponible"); renderAide(); };
+        rec.onend=()=>{ if(aideListening){ aideListening=false; renderAide(); } };
+        rec.start();
+      }catch(e){ aideListening=false; toast("Dictée indisponible"); }
+    };
+    form.appendChild(mic);
+  }
+  const ok=h("button",null,"OK"); ok.type="submit";
+  form.appendChild(ok);
+  form.onsubmit=e=>{ e.preventDefault(); aideAsk(input.value); };
+  root.appendChild(form);
+
+  startGlyphMound(canvas,statusWord);
 }
 
 function renderProfil(){
@@ -1435,7 +1829,8 @@ document.addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",()=>{
   const parts=location.hash.replace("#","").split("/");
-  if(VIEW_ORDER.includes(parts[0])) currentView=parts[0];
+  if(parts[0]==="historique"){ currentView="aide"; history.replaceState(null,"","#aide"); }
+  else if(VIEW_ORDER.includes(parts[0])) currentView=parts[0];
   if(DAY_ORDER.includes(parts[1])) currentDay=parts[1];
   render();
 });
