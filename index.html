@@ -618,7 +618,32 @@ body[data-view="aide"] .sub{display:none}
 .aide-dock .aide-chips{display:none;margin-bottom:13px}
 .aide-dock.chips-on .aide-chips{display:flex}
 @media (max-width:520px){.aide-dock{padding-left:13px;padding-right:13px}}
+
+/* ===== Profil validé Victor (2026-12-26 soir) : titre énorme, avatar/résumé,
+   sections filets, champs #111 ===== */
+body[data-view="profil"] header{border-bottom:none;padding-bottom:0}
+body[data-view="profil"] header h1{font-size:min(52px,13vw);letter-spacing:2px;line-height:1;white-space:nowrap}
+body[data-view="profil"] .sub{display:none}
+#view-profil{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pf-grid{display:grid;grid-template-columns:38.2% 61.8%;gap:0;align-items:stretch;margin-top:21px}
+.pf-left{padding-right:13px;color:#888;font-size:11px;line-height:1.7;min-width:0}
+.pf-avatar{width:56px;height:56px;background:var(--primary);color:var(--primary-fg);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.pf-since{margin:8px 0 0}
+.pf-resume{border-left:1px solid #333;border-top:1px solid #333;padding:13px 0 0 13px;min-width:0}
+.pf-lbl{color:var(--muted);font-size:12px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+.pf-weight{font-size:24px;font-weight:700;line-height:1.3;margin:6px 0 0}
+.pf-objectif{font-size:15px;color:var(--muted);margin:2px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.pf-meta{font-size:11px;color:#888;margin:8px 0 0;line-height:1.6}
+#view-profil .pf-sec{margin:34px 0 0}
+#view-profil .pf-card{border-top:1px solid #333;padding-top:21px}
+#view-profil .form-section-title{font-size:12px;letter-spacing:.06em}
+#view-profil .field label{font-size:11px;color:var(--muted)}
+#view-profil .field input,#view-profil .field select,#view-profil .field textarea{background:#111;border:1px solid #333;color:var(--text);font-size:16px;padding:12px;border-radius:0}
+#view-profil .theme-swatch{background:#111;border:1px solid #333;border-radius:0}
+#view-profil .btn.ghost{background:#111;border:1px solid #333}
+@media (max-width:380px){.pf-weight{font-size:21px}}
 </style>
+
 
 <body data-theme="brutaliste">
 <header>
@@ -2412,18 +2437,26 @@ function renderProfil(){
     return f;
   }
 
-  /* 1. Résumé */
-  const summary=section("Résumé");
-  const srow=h("div","summary-row");
-  const pill1=h("div","summary-pill");
-  pill1.appendChild(h("p","sv",dur||"—"));
-  pill1.appendChild(h("p","sl",dur?"d'entraînement":"Date de début"));
-  srow.appendChild(pill1);
-  const pill2=h("div","summary-pill");
-  if(bmi){ pill2.appendChild(h("p","sv",bmi.value)); pill2.appendChild(h("p","sl","IMC · "+bmi.label)); }
-  else { pill2.appendChild(h("p","sv",p.poids?p.poids+" kg":"—")); pill2.appendChild(h("p","sl","Poids")); }
-  srow.appendChild(pill2);
-  summary.appendChild(srow);
+  /* 1. Avatar + Résumé (grille 38,2 / 61,8, validée Victor) */
+  const grid=h("div","pf-grid");
+  const left=h("div","pf-left");
+  const initiale=((p.pseudo||"").trim().charAt(0)||"?").toUpperCase();
+  left.appendChild(h("div","pf-avatar",initiale));
+  if(p.dateDebut){
+    const d=new Date(p.dateDebut+"T00:00:00");
+    if(!isNaN(d)) left.appendChild(h("p","pf-since","depuis "+d.toLocaleDateString("fr-FR",{month:"short",year:"numeric"})));
+  }
+  grid.appendChild(left);
+  const resume=h("div","pf-resume");
+  resume.appendChild(h("p","pf-lbl","Résumé"));
+  resume.appendChild(h("p","pf-weight",p.poids?String(p.poids).replace(".",",")+" kg":"— kg"));
+  resume.appendChild(h("p","pf-objectif","objectif : "+((p.objectif||"").trim()||"prendre du muscle")));
+  const meta=[];
+  if(dur) meta.push(dur+" d'entraînement");
+  if(bmi) meta.push("IMC "+bmi.value+" · "+bmi.label);
+  if(meta.length) resume.appendChild(h("p","pf-meta",meta.join(" · ")));
+  grid.appendChild(resume);
+  root.appendChild(grid);
 
   /* 2. Identité : prénom 61,8 % / âge 38,2 % */
   const idCard=section("Identité");
