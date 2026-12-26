@@ -520,6 +520,28 @@ main{padding:13px 21px 21px}
 .br-weekrow .m{flex:1;color:var(--muted)}
 .br-weekrow .st{font-weight:700}
 .br-weekrow:active{transform:translate(2px,2px)}
+
+/* ===== Accueil validé Victor (2026-12-26 soir) : titre énorme, grille inversée ===== */
+body[data-view="accueil"] header{border-bottom:none;padding-bottom:0}
+body[data-view="accueil"] header h1{font-size:min(52px,13vw);letter-spacing:2px;line-height:1;white-space:nowrap}
+body[data-view="accueil"] .sub{display:none}
+.ac-grid{display:grid;grid-template-columns:38.2% 61.8%;gap:0;align-items:stretch;margin-top:21px}
+.ac-left{display:flex;flex-direction:column;padding-right:13px;min-width:0}
+.ac-date{color:var(--text);font-size:16px;font-weight:700;line-height:1.4;margin:0}
+.ac-clock{color:#888;font-size:11px;line-height:1.7;margin:2px 0 0}
+.ac-next{margin-top:auto;padding-top:21px}
+.ac-next .bar{border-top:1px solid #333;margin:0 -13px 13px 0}
+.ac-next .d{font-size:18px;font-weight:700;line-height:1.3;margin:0}
+.ac-next .m{color:var(--muted);font-size:12px;margin:6px 0 0;line-height:1.5}
+.ac-next .m b{color:var(--text)}
+.ac-today{border-left:1px solid #333;border-top:1px solid #333;padding:13px 0 0 13px;min-width:0}
+.ac-today .t{font-size:30px;font-weight:700;line-height:1.15;margin:0}
+.ac-today .s{color:var(--muted);font-size:13px;margin:6px 0 0}
+.ac-today .btn{margin-top:13px;padding:13px}
+.ac-sec{border-top:1px solid #333;margin-top:21px;padding-top:13px}
+.ac-weight{display:flex;justify-content:space-between;align-items:baseline;gap:13px}
+.ac-weight .mn-sub{margin:0;text-align:right}
+@media (max-width:380px){.ac-today .t{font-size:26px}.ac-next .d{font-size:16px}}
 </style>
 
 <body data-theme="brutaliste">
@@ -823,6 +845,8 @@ function startTimer(el, seconds){
 }
 
 function render(){
+  document.body.dataset.view=currentView;
+  if(currentView!=="accueil"&&window.__acClockIv){clearInterval(window.__acClockIv);window.__acClockIv=null;}
   document.getElementById("hdr-title").textContent = currentView==="seances" ? (freeMode?"Séance libre":"Mes séances") : VIEW_LABELS[currentView];
   document.getElementById("hdr-sub").textContent = currentView==="seances"
     ? (freeMode?"Exercices au choix":"Dos · Pecs · Bras · Abdos")
@@ -889,62 +913,54 @@ function brInfo(parent,question){
 
 function renderAccueil(){
   const root=document.getElementById("view-accueil"); root.innerHTML="";
-  const today=todayStr();
+  if(window.__acClockIv){clearInterval(window.__acClockIv);window.__acClockIv=null;}
+  const now=new Date();
   const history=store.history.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-  const last=history[history.length-1];
   const dayIndex={lundi:1,mercredi:3,vendredi:5};
+  const todayKey=DAY_ORDER.find(k=>dayIndex[k]===now.getDay())||null;
 
-  /* --- Haut : muscles (61,8 %) + prochaine séance (38,2 %) --- */
+  /* Prochaine séance : strictement après aujourd'hui */
+  let nextKey=null;
+  for(let add=1;add<8&&!nextKey;add++){
+    const d=new Date(now); d.setDate(d.getDate()+add);
+    nextKey=DAY_ORDER.find(k=>dayIndex[k]===d.getDay())||null;
+  }
+  const minutesOf=day=>Math.max(10,Math.round((300+day.exos.reduce((a,ex)=>a+ex.sets*(ex.reps*3+ex.rest),0))/60/5)*5);
+
   const top=brSection(root,0);
-  const split=h("div","br-split"); top.appendChild(split);
+  const grid=h("div","ac-grid"); top.appendChild(grid);
 
-  const left=h("div");
-  left.appendChild(h("p","br-lbl","Muscles du jour"));
-  const todayKey=DAY_ORDER.find(k=>dayIndex[k]===new Date().getDay());
-  if(todayKey){
-    const muscles=[];
-    DAYS[todayKey].exos.forEach(ex=>{
-      const m=muscleOf(ex.name);
-      if(!muscles.includes(m)) muscles.push(m);
-    });
-    muscles.forEach(m=>{
-      const row=h("div","br-muscle");
-      const line=h("div","top");
-      line.appendChild(h("span",null,m));
-      const tag=h("span","br-tag"); tag.appendChild(h("b",null,"Aujourd'hui"));
-      line.appendChild(tag); row.appendChild(line);
-      const bar=h("div","br-bar"); const fill=h("i");
-      fill.style.setProperty("--w","100%");
-      bar.appendChild(fill); row.appendChild(bar);
-      left.appendChild(row);
-    });
-  } else {
-    left.appendChild(h("p","mn-num mn-today","Abdos + Pompes"));
-    left.appendChild(h("p","mn-sub","Repos · séance quotidienne"));
-  }
-  split.appendChild(left);
+  /* Colonne gauche 38,2 % : date/heure/jour de l'année, puis prochaine séance en bas */
+  const left=h("div","ac-left");
+  const jours=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  const mois=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  left.appendChild(h("p","ac-date",jours[now.getDay()]+" "+now.getDate()+" "+mois[now.getMonth()]));
+  const dayOfYear=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/86400000);
+  const daysInYear=((now.getFullYear()%4===0&&now.getFullYear()%100!==0)||now.getFullYear()%400===0)?366:365;
+  const clock=h("p","ac-clock");
+  const clockTime=h("span","ac-time","");
+  const paintClock=()=>{const d=new Date();clockTime.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+  paintClock();
+  clock.appendChild(clockTime);
+  clock.appendChild(document.createTextNode(" · jour "+dayOfYear+"/"+daysInYear));
+  left.appendChild(clock);
+  window.__acClockIv=setInterval(()=>{
+    if(!clockTime.isConnected){clearInterval(window.__acClockIv);window.__acClockIv=null;return;}
+    paintClock();
+  },15000);
 
-  let nextKey=null,nextDate=null;
-  for(let add=0;add<8&&!nextKey;add++){
-    const d=new Date(); d.setDate(d.getDate()+add);
-    const key=DAY_ORDER.find(k=>dayIndex[k]===d.getDay());
-    if(!key) continue;
-    const iso=localISO(d);
-    if(add===0&&history.some(s=>s.date===iso)) continue;
-    nextKey=key; nextDate=d;
-  }
-  const right=h("div","br-next");
-  right.appendChild(h("p","br-lbl","Prochaine"));
+  const nextBox=h("div","ac-next");
+  nextBox.appendChild(h("div","bar"));
   if(nextKey){
     const day=DAYS[nextKey];
-    const when=localISO(nextDate)===today?"Aujourd'hui":day.label;
-    const title=h("div","d"); title.textContent=when;
-    title.appendChild(document.createElement("br"));
-    title.appendChild(document.createTextNode(day.sub.replace(/\s*\+\s*/g," & ")));
-    right.appendChild(title);
-    const minutes=Math.max(10,Math.round((300+day.exos.reduce((a,ex)=>a+ex.sets*(ex.reps*3+ex.rest),0))/60/5)*5);
-    const meta=h("div","m");
-    meta.textContent=day.exos.length+" exos · "+minutes+" min";
+    nextBox.appendChild(h("p","br-lbl",day.label.toUpperCase()));
+    const title=h("p","d");
+    day.sub.replace(/\s*\+\s*/g," & ").split(" & ").forEach((part,i)=>{
+      if(i) title.appendChild(document.createElement("br"));
+      title.appendChild(document.createTextNode(i?"& "+part:part));
+    });
+    nextBox.appendChild(title);
+    const meta=h("p","m",day.exos.length+" exos · "+minutesOf(day)+" min");
     let suggestion=null;
     day.exos.forEach(ex=>{
       if(suggestion||ex.bw) return;
@@ -957,44 +973,54 @@ function renderAccueil(){
     });
     if(suggestion){
       meta.appendChild(document.createElement("br"));
-      const b=h("b",null,suggestion.name+" → "+frNum(suggestion.weight,1)+" kg");
-      meta.appendChild(b);
+      meta.appendChild(h("b",null,suggestion.name+" → "+frNum(suggestion.weight,1)+" kg"));
     }
-    right.appendChild(meta);
-    const btn=h("button","btn","Commencer"); btn.type="button";
-    btn.onclick=()=>{ currentView="seances"; currentDay=nextKey; freeMode=false; setHash(); render(); };
-    right.appendChild(btn);
+    nextBox.appendChild(meta);
   } else {
-    right.appendChild(h("p","mn-empty","—"));
+    nextBox.appendChild(h("p","br-lbl","Prochaine"));
+    nextBox.appendChild(h("p","mn-empty","—"));
   }
-  split.appendChild(right);
+  left.appendChild(nextBox);
+  grid.appendChild(left);
 
-  /* --- Chiffres : semaine (61,8 %) + poids (38,2 %) --- */
-  const sec2=brSection(root,.13);
-  const grid2=h("div","br-grid"); sec2.appendChild(grid2);
+  /* Colonne droite 61,8 % : séance du jour, filets haut + gauche joints en coin */
+  const right=h("div","ac-today");
+  right.appendChild(h("p","br-lbl","Aujourd'hui"));
+  const todayTitle=h("p","t");
+  let todaySub, startDay;
+  if(todayKey){
+    const day=DAYS[todayKey];
+    day.sub.replace(/\s*\+\s*/g," & ").split(" & ").forEach((part,i)=>{
+      if(i) todayTitle.appendChild(document.createElement("br"));
+      todayTitle.appendChild(document.createTextNode(i?"& "+part:part));
+    });
+    todaySub=day.exos.length+" exos · "+minutesOf(day)+" min";
+    startDay=todayKey;
+  } else {
+    todayTitle.appendChild(document.createTextNode("Abdos"));
+    todayTitle.appendChild(document.createElement("br"));
+    todayTitle.appendChild(document.createTextNode("+ Pompes"));
+    todaySub="Repos · séance légère";
+    startDay="quotidien";
+  }
+  right.appendChild(todayTitle);
+  right.appendChild(h("p","s",todaySub));
+  const btn=h("button","btn","Commencer"); btn.type="button";
+  btn.onclick=()=>{ currentView="seances"; currentDay=startDay; freeMode=false; setHash(); render(); };
+  right.appendChild(btn);
+  grid.appendChild(right);
 
-  const statuses=weekStatuses();
-  const listBox=h("div","mn-box");
-  listBox.appendChild(h("p","br-lbl","Cette semaine"));
-  statuses.forEach(w=>{
-    const day=DAYS[w.key];
-    const row=h("button","br-weekrow"); row.type="button";
-    row.appendChild(h("span","d",day.label));
-    row.appendChild(h("span","m",day.sub.replace(/\s*\+\s*/g," & ")));
-    row.appendChild(h("span","st",w.status==="terminé"?"✓":w.status==="manqué"?"—":"·"));
-    row.onclick=()=>{ currentView="seances"; currentDay=w.key; freeMode=false; setHash(); render(); };
-    listBox.appendChild(row);
-  });
-  grid2.appendChild(listBox);
-
+  /* Poids pleine largeur */
+  const secW=brSection(root,.13); secW.classList.add("ac-sec");
+  secW.appendChild(h("p","br-lbl","Poids"));
   const ph=((store.profile&&store.profile.poidsHistory)||[]).slice()
     .filter(e=>e&&e.date&&Number(e.poids)>0).sort((a,b)=>a.date<b.date?-1:1);
   const currentWeight=ph.length?Number(ph[ph.length-1].poids):(parseFloat(store.profile.poids)||null);
-  const weightBox=h("div","mn-box");
-  weightBox.appendChild(h("p","br-lbl","Poids"));
   if(currentWeight){
-    const a=h("p","mn-num"); weightBox.appendChild(a);
+    const row=h("div","ac-weight");
+    const a=h("p","mn-num"); row.appendChild(a);
     animateCount(a,currentWeight,1," kg");
+    const side=h("div");
     let weeklyRate=null;
     if(ph.length>=2){
       const lastEntry=ph[ph.length-1];
@@ -1005,7 +1031,7 @@ function renderAccueil(){
       if(span>=7){
         weeklyRate=delta/(span/7);
         const period=span>=25&&span<=35?"30 j":span+" j";
-        weightBox.appendChild(h("p","mn-sub",(delta>0?"+":delta<0?"−":"±")+frNum(Math.abs(delta),1)+" kg / "+period));
+        side.appendChild(h("p","mn-sub",(delta>0?"+":delta<0?"−":"±")+frNum(Math.abs(delta),1)+" kg / "+period));
       }
     }
     const proteins=Math.round(currentWeight*2);
@@ -1013,21 +1039,35 @@ function renderAccueil(){
     if(weeklyRate!==null&&weeklyRate<-0.1) advice="+ goûter · "+advice;
     else if(weeklyRate!==null&&weeklyRate>0.5) advice="Ralentir · "+advice;
     else if(weeklyRate!==null&&weeklyRate<=0.1) advice="+ surplus · "+advice;
-    weightBox.appendChild(h("p","mn-sub mn-advice",advice));
+    side.appendChild(h("p","mn-sub mn-advice",advice));
+    row.appendChild(side);
+    secW.appendChild(row);
   } else {
-    weightBox.appendChild(h("p","mn-num","—"));
+    secW.appendChild(h("p","mn-num","—"));
     const go=h("button","btn sm","Profil"); go.type="button"; go.style.marginTop="8px";
     go.onclick=()=>{ currentView="profil"; setHash(); render(); };
-    weightBox.appendChild(go);
+    secW.appendChild(go);
   }
-  grid2.appendChild(weightBox);
 
-  /* --- Records --- */
+  /* Séances de la semaine pleine largeur */
+  const secS=brSection(root,.21); secS.classList.add("ac-sec");
+  secS.appendChild(h("p","br-lbl","Séances"));
+  weekStatuses().forEach(w=>{
+    const day=DAYS[w.key];
+    const row=h("button","br-weekrow"); row.type="button";
+    row.appendChild(h("span","d",day.label));
+    row.appendChild(h("span","m",day.sub.replace(/\s*\+\s*/g," & ")));
+    row.appendChild(h("span","st",w.status==="terminé"?"✓":w.status==="manqué"?"—":"·"));
+    row.onclick=()=>{ currentView="seances"; currentDay=w.key; freeMode=false; setHash(); render(); };
+    secS.appendChild(row);
+  });
+
+  /* Records */
   const records=computeRecords();
   const recNames=Object.keys(records).filter(n=>records[n].weight>0)
     .sort((a,b)=>records[b].weight-records[a].weight);
   if(recNames.length){
-    const sec5=brSection(root,.34);
+    const sec5=brSection(root,.34); sec5.classList.add("ac-sec");
     sec5.appendChild(h("p","br-lbl","Records"));
     recNames.forEach(name=>{
       const row=h("div","br-rec");
