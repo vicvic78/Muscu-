@@ -297,6 +297,57 @@ select{font-size:16px}
   .br-day{grid-template-columns:64px 1fr 76px;gap:8px}
 }
 
+
+/* Nombre d'or partout (sauf disposition Séances, conservée) : grille 61,8 / 38,2 */
+.br-grid{display:grid;grid-template-columns:1.618fr 1fr;gap:21px}
+.br-grid .br-info{border-bottom:none;border-top:1px solid var(--border-soft);padding:13px 0 0}
+.br-day{display:grid;grid-template-columns:1fr auto;gap:5px 8px;padding:6px 0}
+.br-day .bar{grid-column:1/-1;order:3}
+.br-day .v{order:2}
+
+/* Historique : disposition dorée, pas de ligne par ligne */
+.hist-top{display:grid;grid-template-columns:1.618fr 1fr;gap:21px;margin-bottom:21px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
+.hist-top .big{font-size:34px;font-weight:700;line-height:1.1}
+.hist-top .lbl{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.hist-top .side{border-left:2px solid var(--text);padding-left:13px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.hist-top .side b{color:var(--text)}
+.hist-list{display:grid;grid-template-columns:1.618fr 1fr;gap:13px}
+.hist-list .hist-item{margin-bottom:0;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
+.hist-list .hist-item.open{grid-column:1/-1}
+.hist-list .hist-item .row{flex-direction:column;align-items:flex-start;gap:5px}
+@media (max-width:380px){.hist-list{gap:8px}.br-grid{gap:13px}}
+
+/* Profil adouci : sans-serif, gris doux, formes carrées, grille dorée */
+#view-profil{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#e8e8e8}
+#view-profil .card,#view-profil .glass{background:#161616;border:1px solid #262626;padding:21px;margin-bottom:0}
+#view-profil .form-section-title{
+  font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#a3a3a3;margin:0 0 8px;
+}
+#view-profil .field label{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:#a3a3a3;margin-bottom:5px}
+#view-profil .field input,#view-profil .field select,#view-profil .field textarea{
+  background:#1f1f1f;border:1px solid #2c2c2c;color:#f0f0f0;padding:11px 13px;
+}
+#view-profil .field input:focus,#view-profil .field select:focus,#view-profil .field textarea:focus{border-color:#8a8a8a}
+#view-profil .btn{
+  background:#f2f2f2;color:#111111;border:1px solid #f2f2f2;font-size:14px;font-weight:600;
+  letter-spacing:0;text-transform:none;padding:12px 16px;
+}
+#view-profil .btn.ghost{background:#1f1f1f;color:#e8e8e8;border:1px solid #2c2c2c}
+#view-profil .summary-row{gap:13px}
+#view-profil .summary-pill{border-left:none;background:#1f1f1f;padding:13px}
+#view-profil .summary-pill .sv{font-size:20px}
+#view-profil .summary-pill .sl{color:#a3a3a3}
+#view-profil .theme-swatch{background:#161616;border:1px solid #262626;text-transform:none;letter-spacing:0;font-size:13.5px}
+#view-profil .theme-swatch.active{border:1px solid #8a8a8a}
+#view-profil .theme-swatch .preview{border:1px solid #2c2c2c;height:21px}
+#view-profil .reset-zone p{color:#a3a3a3}
+#view-profil .weight-hint{color:#8a8a8a}
+.prof-grid{display:grid;grid-template-columns:1.618fr 1fr;gap:21px;margin-bottom:34px;align-items:start}
+.prof-col{display:flex;flex-direction:column;gap:21px;min-width:0}
+.prof-fields{display:grid;grid-template-columns:1.618fr 1fr;gap:13px}
+.prof-fields .field{margin-bottom:0}
+.prof-fields .wide{grid-column:1/-1}
+@media (max-width:380px){.prof-grid{gap:13px}.prof-fields{gap:8px}}
 </style>
 
 <body data-theme="brutaliste">
@@ -754,14 +805,20 @@ function renderAccueil(){
   }
   split.appendChild(right);
 
-  /* --- En défilant : phrases claires --- */
+  /* --- En défilant : phrases claires, grille dorée 61,8 / 38,2 --- */
   const infos=brSection(root,.13);
+  const grid=h("div","br-grid"); infos.appendChild(grid);
+  const weekInfo=brInfo(grid,"Séances faites cette semaine");
+  const benchInfo=brInfo(grid,"Poids maximum estimé au développé couché");
+  const weightInfo=brInfo(grid,"Ton poids");
+  const recInfo=brInfo(grid,"Tes records · poids le plus lourd soulevé");
+  const calInfo=brInfo(grid,"Tes entraînements des 2 dernières semaines");
+  const volInfo=brInfo(grid,"Poids total soulevé chaque jour cette semaine");
 
   /* Semaine */
   const statuses=weekStatuses();
   const doneCount=statuses.filter(w=>w.status==="terminé").length;
   const missed=statuses.filter(w=>w.status==="manqué");
-  const weekInfo=brInfo(infos,"Séances faites cette semaine");
   weekInfo.appendChild(h("p","a",doneCount+" sur "+DAY_ORDER.length));
   const weekBar=h("div","br-weekbar"); weekBar.setAttribute("aria-hidden","true");
   statuses.forEach(w=>{ const i=h("i",w.status==="terminé"?"on":""); weekBar.appendChild(i); });
@@ -779,7 +836,6 @@ function renderAccueil(){
   /* Poids + tendance + conseil (objectif : prendre du muscle) */
   const ph=((store.profile&&store.profile.poidsHistory)||[]).slice()
     .filter(e=>e&&e.date&&Number(e.poids)>0).sort((a,b)=>a.date<b.date?-1:1);
-  const weightInfo=brInfo(infos,"Ton poids");
   const currentWeight=ph.length?Number(ph[ph.length-1].poids):(parseFloat(store.profile.poids)||null);
   if(currentWeight){
     const a=h("p","a"); weightInfo.appendChild(a);
@@ -833,7 +889,6 @@ function renderAccueil(){
   const bench=history.flatMap(s=>(s.exercises||[])
     .filter(e=>e.name==="Développé couché"&&e.weight!=null&&(e.setsDone||0)>=1)
     .map(e=>Number(e.weight)*(1+(Number(e.reps)||1)/30)));
-  const benchInfo=brInfo(infos,"Poids maximum estimé au développé couché");
   if(bench.length){
     const est=Math.round(Math.max(...bench)*2)/2;
     const a=h("p","a"); benchInfo.appendChild(a);
@@ -845,7 +900,6 @@ function renderAccueil(){
   }
 
   /* Régularité : calendrier à coches, 2 dernières semaines */
-  const calInfo=brInfo(infos,"Tes entraînements des 2 dernières semaines");
   const trained=new Set(history.map(s=>s.date));
   let streak=0;
   for(let w=0;w<52;w++){
@@ -871,7 +925,6 @@ function renderAccueil(){
   calInfo.appendChild(h("p","sub2","✓ = tu t'es entraîné ce jour-là. La case entourée, c'est aujourd'hui."));
 
   /* Volume : une ligne par jour, étiquetée en kg */
-  const volInfo=brInfo(infos,"Poids total soulevé chaque jour cette semaine");
   const mon=mondayOf(new Date());
   const dayNames=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
   const perDay=dayNames.map((name,i)=>{
@@ -913,8 +966,6 @@ function renderAccueil(){
   const records=computeRecords();
   const recNames=Object.keys(records).filter(n=>records[n].weight>0);
   if(recNames.length){
-    const recSec=brSection(root,.21);
-    recSec.appendChild(h("p","br-lbl","Tes records · poids le plus lourd soulevé"));
     recNames.forEach(name=>{
       const r=records[name];
       const row=h("div","br-rec");
@@ -922,8 +973,10 @@ function renderAccueil(){
       if(r.date) left.appendChild(h("span","when","le "+fmtDateLong(r.date)));
       row.appendChild(left);
       row.appendChild(h("span","val",frNum(r.weight,r.weight%1?1:0)+" kg"));
-      recSec.appendChild(row);
+      recInfo.appendChild(row);
     });
+  } else {
+    recInfo.appendChild(h("p","sub2","Tes records apparaîtront ici après quelques séances avec des poids."));
   }
 
   const freeBtn=h("button","btn ghost","+ Séance libre"); freeBtn.type="button";
@@ -1163,6 +1216,22 @@ function renderHistorique(){
     c.appendChild(b);
     root.appendChild(c); return;
   }
+  const totalSets=store.history.reduce((a,s)=>a+(s.exercises||[]).reduce((x,e)=>x+(e.setsDone||0),0),0);
+  const lastSess=store.history[store.history.length-1];
+  const histTop=h("div","hist-top");
+  const histLeft=h("div");
+  histLeft.appendChild(h("div","big",String(store.history.length)));
+  histLeft.appendChild(h("div","lbl","séance"+(store.history.length>1?"s":"")+" enregistrée"+(store.history.length>1?"s":"")));
+  histTop.appendChild(histLeft);
+  const histSide=h("div","side");
+  const sideB=h("b",null,totalSets+" séries"); histSide.appendChild(sideB);
+  histSide.appendChild(document.createTextNode(" terminées au total."));
+  histSide.appendChild(document.createElement("br"));
+  histSide.appendChild(document.createTextNode("Dernière séance : "+fmtDateLong(lastSess.date)+"."));
+  histSide.appendChild(document.createElement("br"));
+  histSide.appendChild(document.createTextNode("Touche une séance pour voir le détail."));
+  histTop.appendChild(histSide);
+  root.appendChild(histTop);
   const filtWrap=h("div","filter-chips");
   ["all","lundi","mercredi","vendredi","libre"].forEach(f=>{
     const label=f==="all"?"Tout":f.charAt(0).toUpperCase()+f.slice(1);
@@ -1176,10 +1245,11 @@ function renderHistorique(){
     if(histFilter==="libre") return s.free||s.day==="libre";
     return s.day===histFilter;
   });
-  const sum=h("p","hint"); sum.textContent=filtered.length+" séance"+(filtered.length>1?"s":"");
+  const sum=h("p","hint"); sum.textContent=filtered.length+" séance"+(filtered.length>1?"s":"")+" affichée"+(filtered.length>1?"s":"");
   root.appendChild(sum);
-  filtered.forEach(sess=>{
-    const item=h("div","card glass hist-item");
+  const histList=h("div","hist-list"); root.appendChild(histList);
+  filtered.forEach((sess,sessIdx)=>{
+    const item=h("div","card glass hist-item"); item.style.animationDelay=((sessIdx%6)*0.06)+"s";
     const top=h("div","row");
     const dayLabel=(sess.free||sess.day==="libre")?"Libre":(DAYS[sess.day]?DAYS[sess.day].label:sess.day);
     top.appendChild(h("div","hist-date",fmtDateLong(sess.date)+" · "+dayLabel));
@@ -1194,7 +1264,7 @@ function renderHistorique(){
     item.setAttribute("role","button"); item.tabIndex=0; item.setAttribute("aria-expanded","false");
     item.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); item.click(); } };
     item.onclick=()=>{
-      open=!open; item.setAttribute("aria-expanded",open?"true":"false");
+      open=!open; item.classList.toggle("open",open); item.setAttribute("aria-expanded",open?"true":"false");
       const det=item.querySelector(".sheet-detail"); if(det) det.remove();
       if(open){
         const detail=h("div","sheet-detail");
@@ -1208,7 +1278,7 @@ function renderHistorique(){
         item.appendChild(detail);
       }
     };
-    root.appendChild(item);
+    histList.appendChild(item);
   });
 }
 
@@ -1223,9 +1293,14 @@ function renderProfil(){
   const pill2=h("div","summary-pill");
   if(bmi){ pill2.appendChild(h("p","sv",bmi.value)); pill2.appendChild(h("p","sl","IMC · "+bmi.label)); }
   else { pill2.appendChild(h("p","sv",p.poids?p.poids+" kg":"—")); pill2.appendChild(h("p","sl","Poids")); }
-  srow.appendChild(pill2); summary.appendChild(srow); root.appendChild(summary);
+  srow.appendChild(pill2); summary.appendChild(srow);
+  const profGrid1=h("div","prof-grid"); root.appendChild(profGrid1);
+  const profColA=h("div","prof-col"); const profColB=h("div","prof-col");
+  profGrid1.appendChild(profColA); profGrid1.appendChild(profColB);
+  profColA.appendChild(h("p","form-section-title","Ton résumé"));
+  profColA.appendChild(summary);
 
-  root.appendChild(h("p","form-section-title","Thème"));
+  profColB.appendChild(h("p","form-section-title","Thème"));
   const tg=h("div","theme-grid");
   THEMES.forEach(t=>{
     const sw=h("div","theme-swatch glass"+(settings.theme===t.id?" active":""));
@@ -1234,27 +1309,30 @@ function renderProfil(){
     sw.onclick=()=>{ applyTheme(t.id); renderProfil(); };
     tg.appendChild(sw);
   });
-  root.appendChild(tg);
+  profColB.appendChild(tg);
 
-  root.appendChild(h("p","form-section-title","Sons"));
+  profColB.appendChild(h("p","form-section-title","Sons"));
   const soundCard=h("div","form-glass glass card");
   const sField=h("div","field");
   const sLab=h("label",null,"Bips fin de repos / fin de séance"); sLab.htmlFor="profil-sons"; sField.appendChild(sLab);
   const sChk=h("input"); sChk.type="checkbox"; sChk.id="profil-sons"; sChk.checked=!!settings.sounds;
   sChk.onchange=()=>{ settings.sounds=sChk.checked; saveSettings(); toast(settings.sounds?"Sons activés":"Sons coupés"); };
-  sField.appendChild(sChk); soundCard.appendChild(sField); root.appendChild(soundCard);
+  sField.appendChild(sChk); soundCard.appendChild(sField); profColB.appendChild(soundCard);
 
-  root.appendChild(h("p","form-section-title","Identité"));
-  const idGlass=h("div","form-glass glass card");
+  const profGrid2=h("div","prof-grid"); root.appendChild(profGrid2);
+  const profColC=h("div","prof-col"); const profColD=h("div","prof-col");
+  profGrid2.appendChild(profColC); profGrid2.appendChild(profColD);
+  profColC.appendChild(h("p","form-section-title","Identité"));
+  const idGlass=h("div","form-glass glass card prof-fields");
   [["pseudo","Prénom ou pseudo","text"],["age","Âge","number"]].forEach(([key,label,type])=>{
     const f=h("div","field"); const lab=h("label",null,label); lab.htmlFor="profil-"+key; f.appendChild(lab);
     const inp=h("input"); inp.type=type; inp.id="profil-"+key; inp.value=p[key]||"";
     inp.oninput=()=>{ p[key]=inp.value; saveSoon(); };
     f.appendChild(inp); idGlass.appendChild(f);
   });
-  root.appendChild(idGlass);
+  profColC.appendChild(idGlass);
 
-  root.appendChild(h("p","form-section-title","Mesures"));
+  profColD.appendChild(h("p","form-section-title","Mesures"));
   const bodyGlass=h("div","form-glass glass card");
   const wField=h("div","field"); const wLab=h("label",null,"Poids actuel (kg)"); wLab.htmlFor="profil-poids"; wField.appendChild(wLab);
   const wInp=h("input"); wInp.type="number"; wInp.id="profil-poids"; wInp.step="0.1"; wInp.value=p.poids||"";
@@ -1271,10 +1349,10 @@ function renderProfil(){
   const tField=h("div","field"); const tLab=h("label",null,"Taille (cm)"); tLab.htmlFor="profil-taille"; tField.appendChild(tLab);
   const tInp=h("input"); tInp.type="number"; tInp.id="profil-taille"; tInp.value=p.taille||"";
   tInp.oninput=()=>{ p.taille=tInp.value; saveSoon(); };
-  tField.appendChild(tInp); bodyGlass.appendChild(tField); root.appendChild(bodyGlass);
+  tField.appendChild(tInp); bodyGlass.appendChild(tField); profColD.appendChild(bodyGlass);
 
   root.appendChild(h("p","form-section-title","Entraînement"));
-  const trainGlass=h("div","form-glass glass card");
+  const trainGlass=h("div","form-glass glass card prof-fields");
   const dField=h("div","field"); const dLab=h("label",null,"Début de l'entraînement"); dLab.htmlFor="profil-debut"; dField.appendChild(dLab);
   const dInp=h("input"); dInp.type="date"; dInp.id="profil-debut"; dInp.value=p.dateDebut||"";
   dInp.oninput=()=>{ p.dateDebut=dInp.value; saveSoon(); };
@@ -1284,12 +1362,15 @@ function renderProfil(){
   ["débutant","intermédiaire","avancé"].forEach(v=>{ const o=h("option",null,v.charAt(0).toUpperCase()+v.slice(1)); o.value=v; if(p.niveau===v) o.selected=true; sel.appendChild(o); });
   sel.onchange=()=>{ p.niveau=sel.value; save(); };
   niv.appendChild(sel); trainGlass.appendChild(niv);
-  const objField=h("div","field"); const objLab=h("label",null,"Objectif"); objLab.htmlFor="profil-objectif"; objField.appendChild(objLab);
+  const objField=h("div","field wide"); const objLab=h("label",null,"Objectif"); objLab.htmlFor="profil-objectif"; objField.appendChild(objLab);
   const objInp=h("input"); objInp.type="text"; objInp.id="profil-objectif"; objInp.value=p.objectif||""; objInp.placeholder="Prendre du muscle";
   objInp.oninput=()=>{ p.objectif=objInp.value; saveSoon(); };
   objField.appendChild(objInp); trainGlass.appendChild(objField); root.appendChild(trainGlass);
 
-  root.appendChild(h("p","form-section-title","Sauvegarde"));
+  const profGrid3=h("div","prof-grid"); root.appendChild(profGrid3);
+  const profColE=h("div","prof-col"); const profColF=h("div","prof-col");
+  profGrid3.appendChild(profColE); profGrid3.appendChild(profColF);
+  profColE.appendChild(h("p","form-section-title","Sauvegarde"));
   const backup=h("div","reset-zone glass card");
   backup.appendChild(h("p",null,"Exporte ou restaure tes données JSON."));
   const expBtn=h("button","btn","Exporter mes données");
@@ -1318,9 +1399,9 @@ function renderProfil(){
     reader.readAsText(fileInp.files[0]);
   };
   impBtn.onclick=()=>fileInp.click();
-  backup.appendChild(impBtn); backup.appendChild(fileInp); root.appendChild(backup);
+  backup.appendChild(impBtn); backup.appendChild(fileInp); profColE.appendChild(backup);
 
-  root.appendChild(h("p","form-section-title","Zone sensible"));
+  profColF.appendChild(h("p","form-section-title","Zone sensible"));
   const resetZone=h("div","reset-zone glass card");
   resetZone.appendChild(h("p",null,"Efface tout. Irréversible."));
   const resetBtn=h("button","btn ghost","Réinitialiser toutes mes données");
@@ -1328,7 +1409,7 @@ function renderProfil(){
     if(!resetArmed){ resetArmed=true; resetBtn.textContent="Confirmer la réinitialisation"; resetBtn.className="btn"; setTimeout(()=>{resetArmed=false;resetBtn.textContent="Réinitialiser toutes mes données";resetBtn.className="btn ghost";},5000); }
     else { store={exos:{},profile:{},history:[],program:null}; resetTimer(); save(true); toast("Réinitialisé"); resetArmed=false; location.reload(); }
   };
-  resetZone.appendChild(resetBtn); root.appendChild(resetZone);
+  resetZone.appendChild(resetBtn); profColF.appendChild(resetZone);
 }
 
 /* Swipe + keyboard */
