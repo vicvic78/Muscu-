@@ -542,6 +542,60 @@ body[data-view="accueil"] .sub{display:none}
 .ac-weight{display:flex;justify-content:space-between;align-items:baseline;gap:13px}
 .ac-weight .mn-sub{margin:0;text-align:right}
 @media (max-width:380px){.ac-today .t{font-size:26px}.ac-next .d{font-size:16px}}
+
+/* ===== Séances validées Victor (2026-12-26 soir) : titre énorme, blocs dorés
+   alternés photo/texte, repos 1:20 discret entre exercices, moins brut ===== */
+body[data-view="seances"] header{border-bottom:none;padding-bottom:0}
+body[data-view="seances"] header h1{font-size:min(52px,13vw);letter-spacing:2px;line-height:1;white-space:nowrap}
+body[data-view="seances"] .sub{display:none}
+.se-grid{display:grid;grid-template-columns:38.2% 61.8%;gap:0;align-items:stretch;margin-top:21px}
+.se-left{padding-right:13px;color:#888;font-size:11px;line-height:1.7;min-width:0}
+.se-day{color:var(--text);font-size:16px;font-weight:700;margin:0}
+.se-muscles{margin:0}
+.se-prog{margin:8px 0 0}
+.se-swipe{color:var(--faint);font-size:10.5px;margin:8px 0 0}
+.se-back{margin-top:13px}
+.se-chrono{border-left:1px solid #333;border-top:1px solid #333;padding:13px 0 0 13px;min-width:0}
+.se-lbl{color:var(--muted);font-size:12px;letter-spacing:.06em;margin:0}
+.se-chrono-row{display:flex;align-items:baseline;gap:13px;margin-top:6px;flex-wrap:wrap}
+.se-time{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.se-start{background:var(--primary);color:var(--primary-fg);border:0;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;min-height:36px;font-family:inherit}
+.se-start:active{transform:translate(2px,2px)}
+.se-reset{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:8px 0;text-transform:uppercase;letter-spacing:.06em;font-family:inherit}
+.se-bar{height:4px;background:#262626;margin-top:10px}
+.se-bar i{display:block;height:100%;background:var(--text);width:0;transition:width .3s cubic-bezier(.16,1,.3,1)}
+.se-list{border-top:1px solid #333;margin-top:34px}
+.se-exo{display:grid;grid-template-columns:61.8% 38.2%;gap:13px;margin-top:34px;animation:br-slide .55s cubic-bezier(.16,1,.3,1) both}
+.se-exo.flip{grid-template-columns:38.2% 61.8%}
+.se-photo{min-height:140px;background:#1c1c1c;border:1px solid var(--border);display:flex;min-width:0}
+.se-img{display:block;width:100%;height:100%;min-height:140px;object-fit:contain;object-position:center;background:#ffffff}
+.se-txt{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.se-name{font-size:20px;font-weight:700;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.se-meta{color:var(--muted);font-size:12px;margin:6px 0 0;line-height:1.6}
+.se-meta .load-val{font-size:13px;width:48px;text-align:left}
+.se-sets{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.se-chip{position:relative;width:20px;height:20px;flex:none;border:1px solid #444;background:transparent;cursor:pointer;padding:0}
+.se-chip::before{content:"";position:absolute;inset:-7px}
+.se-chip.done{background:var(--primary);border-color:var(--primary)}
+.se-chip:active{transform:translate(2px,2px)}
+.se-edit{display:flex;gap:6px;margin-top:13px;flex-wrap:wrap}
+.se-edit .btn{padding:6px 8px;font-size:10.5px;min-height:32px}
+.se-daily-check{margin-top:13px;align-self:flex-start}
+.se-rest{margin:34px 0}
+.se-trait{width:38.2%;border-top:1px solid #333}
+.se-rest.flip .se-trait{margin-left:auto}
+.se-rest-row{display:flex;align-items:baseline;gap:10px;margin:8px 0;flex-wrap:wrap}
+.se-rest.flip .se-rest-row{justify-content:flex-end}
+.se-rest-lbl{color:var(--muted);font-size:11px;letter-spacing:.06em}
+.se-rest-time{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.se-rest-btn{background:var(--primary);color:var(--primary-fg);border:0;padding:4px 9px;font-weight:700;font-size:11px;cursor:pointer;min-height:28px;font-family:inherit}
+.se-rest-btn:active{transform:translate(2px,2px)}
+.se-mot{color:#bbb;font-size:11px}
+.se-rest-bar{height:3px;background:#262626;margin-bottom:8px}
+.se-rest-bar i{display:block;height:100%;background:var(--text);width:100%}
+.se-bottom{margin-top:34px}
+.se-finish{margin-top:21px}
+@media (max-width:380px){.se-time{font-size:28px}.se-name{font-size:18px}}
 </style>
 
 <body data-theme="brutaliste">
@@ -805,7 +859,9 @@ function persistTimer(){
 }
 function swText(){
   const t=swElapsed+(swRunning?Math.floor((Date.now()-swStart)/1000):0);
-  return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+  const h=Math.floor(t/3600), m=Math.floor(t%3600/60), sec=t%60;
+  return h>0 ? h+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")
+             : String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
 }
 function swTick(){ const el=document.getElementById("sw-time"); if(el) el.textContent=swText(); persistTimer(); }
 function resetTimer(){ swElapsed=0; swRunning=false; clearInterval(swIv); swIv=null; localStorage.removeItem(KEY_TIMER); }
@@ -847,7 +903,8 @@ function startTimer(el, seconds){
 function render(){
   document.body.dataset.view=currentView;
   if(currentView!=="accueil"&&window.__acClockIv){clearInterval(window.__acClockIv);window.__acClockIv=null;}
-  document.getElementById("hdr-title").textContent = currentView==="seances" ? (freeMode?"Séance libre":"Mes séances") : VIEW_LABELS[currentView];
+  document.getElementById("hdr-title").textContent = VIEW_LABELS[currentView];
+  if(currentView!=="seances"){ clearRestIvs(); if(swIv){clearInterval(swIv);swIv=null;} }
   document.getElementById("hdr-sub").textContent = currentView==="seances"
     ? (freeMode?"Exercices au choix":"Dos · Pecs · Bras · Abdos")
     : {accueil:"Tes muscles, ta prochaine séance", aide:"Ton coach muscu, sans IA ni réseau", profil:"Profil & réglages"}[currentView];
@@ -1083,151 +1140,257 @@ function renderAccueil(){
 }
 
 
+/* ===== Séances validées : repos 1:20 entre exercices, phrases motivantes ===== */
+const REST_SECONDS = 80;
+const REST_PHRASES = ["bois un coup d'eau","respire, tu gères","la prochaine série, c'est la tienne","secoue les bras, relâche","tu construis du muscle, là"];
+let restStates = {};
+let restIvs = [];
+function clearRestIvs(){ restIvs.forEach(iv=>clearInterval(iv)); restIvs=[]; }
+function fmtRest(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+}
+function buildRest(key, flip, phraseIdx){
+  let st=restStates[key];
+  if(!st) st=restStates[key]={remaining:REST_SECONDS,running:false,end:0,phrase:REST_PHRASES[phraseIdx%REST_PHRASES.length]};
+  const wrap=h("div","se-rest"+(flip?" flip":""));
+  wrap.appendChild(h("div","se-trait"));
+  const row=h("div","se-rest-row");
+  const lbl=h("span","se-rest-lbl","REPOS");
+  const time=h("span","se-rest-time",fmtRest(st.remaining));
+  const btn=h("button","se-rest-btn",st.running?"PAUSE":"START"); btn.type="button";
+  btn.setAttribute("aria-label","Repos 1 minute 20 : démarrer ou mettre en pause");
+  const mot=h("span","se-mot",st.phrase);
+  if(flip){ row.appendChild(mot); row.appendChild(btn); row.appendChild(time); row.appendChild(lbl); }
+  else { row.appendChild(lbl); row.appendChild(time); row.appendChild(btn); row.appendChild(mot); }
+  wrap.appendChild(row);
+  const bar=h("div","se-rest-bar"); const fill=h("i"); bar.appendChild(fill); wrap.appendChild(bar);
+  wrap.appendChild(h("div","se-trait"));
+  function paint(){
+    const rem=st.running?Math.max(0,(st.end-Date.now())/1000):st.remaining;
+    time.textContent=fmtRest(rem);
+    fill.style.width=(rem/REST_SECONDS*100)+"%";
+    btn.textContent=st.running?"PAUSE":"START";
+    mot.textContent=st.phrase;
+  }
+  function tick(){
+    if(!st.running) return;
+    if(Date.now()>=st.end){
+      st.running=false; st.remaining=0; st.phrase="allez, on y retourne";
+      vibrate([30,40,30]); playBeep(880,350); paint(); return;
+    }
+    paint();
+  }
+  btn.onclick=()=>{
+    if(st.running){
+      st.remaining=Math.max(0,(st.end-Date.now())/1000); st.running=false;
+    } else {
+      if(st.remaining<=0) st.remaining=REST_SECONDS;
+      let next=st.phrase;
+      while(next===st.phrase) next=REST_PHRASES[Math.floor(Math.random()*REST_PHRASES.length)];
+      st.phrase=next;
+      st.end=Date.now()+st.remaining*1000; st.running=true;
+      restIvs.push(setInterval(tick,250));
+    }
+    paint();
+  };
+  if(st.running) restIvs.push(setInterval(tick,250));
+  paint();
+  return wrap;
+}
+
 function renderSeances(){
+  clearRestIvs();
   const root=document.getElementById("view-seances"); root.innerHTML="";
+  const isDaily=!freeMode && currentDay==="quotidien";
+  const day=freeMode?{label:"Libre",sub:"Exercices au choix",exos:freeExos}
+    : isDaily?{label:"Quotidien",sub:"Abdos + Pompes",exos:[]}
+    : DAYS[currentDay];
+  const exoList=day.exos;
 
-  const progBar=h("div","session-progress");
-  const progFill=h("div","fill"); progFill.id="session-prog-fill";
-  progBar.appendChild(progFill); root.appendChild(progBar);
-
-  if(!freeMode) root.appendChild(h("p","swipe-hint","Swipe ← → pour changer de jour"));
-  else {
-    const back=h("button","btn ghost sm","← Retour programme");
-    back.style.marginBottom="10px";
-    back.onclick=()=>{ freeMode=false; render(); };
-    root.appendChild(back);
+  function updateProg(){
+    let ts=0,ds=0,tr=0,vol=0,exDone=0;
+    exoList.forEach(ex=>{
+      const st=getExState(ex.id); const d=st.done.slice(0,ex.sets).filter(Boolean).length;
+      ts+=ex.sets; ds+=d; tr+=d*ex.reps; if(!ex.bw) vol+=d*ex.reps*(st.weight||0);
+      if(ex.sets>0 && d>=ex.sets) exDone++;
+    });
+    const fill=document.getElementById("session-prog-fill");
+    if(fill) fill.style.width=(ts?Math.round(ds/ts*100):0)+"%";
+    const prog=document.getElementById("se-exo-prog");
+    if(prog) prog.textContent=exDone+"/"+exoList.length+" exos";
+    const volEl=document.getElementById("vol-summary");
+    if(volEl) volEl.textContent=ds+" / "+ts+" séries · "+tr+" reps"+(vol>0?" · "+vol+" kg":"");
   }
 
-  const bar=h("div","card glass timer-bar");
-  const tt=h("span","tt",swText()); tt.id="sw-time"; bar.appendChild(tt);
-  const ctrl=h("div","ctrl");
-  const startBtn=h("button",null, swRunning?"Pause":"Démarrer");
+  /* Haut : jour/muscles/progression à gauche, chrono de séance à droite */
+  const grid=h("div","se-grid");
+  const left=h("div","se-left");
+  left.appendChild(h("p","se-day",day.label.toLowerCase()));
+  left.appendChild(h("p","se-muscles",(day.sub||"").replace(/\+/g,"&").toLowerCase()));
+  const progTxt=h("p","se-prog", isDaily?"0/2 exos":"0/"+exoList.length+" exos");
+  progTxt.id="se-exo-prog"; left.appendChild(progTxt);
+  if(freeMode){
+    const back=h("button","btn ghost sm se-back","← Retour programme");
+    back.onclick=()=>{ freeMode=false; render(); };
+    left.appendChild(back);
+  } else {
+    left.appendChild(h("p","se-swipe","swipe ← → : jour"));
+  }
+  grid.appendChild(left);
+
+  const chronoBox=h("div","se-chrono");
+  chronoBox.appendChild(h("p","se-lbl","SÉANCE"));
+  const chronoRow=h("div","se-chrono-row");
+  const tt=h("span","se-time",swText()); tt.id="sw-time"; chronoRow.appendChild(tt);
+  const startBtn=h("button","se-start",swRunning?"PAUSE":"START"); startBtn.type="button";
+  startBtn.setAttribute("aria-label","Chrono de séance : démarrer ou mettre en pause");
   startBtn.onclick=()=>{
-    if(swRunning){ swElapsed+=Math.floor((Date.now()-swStart)/1000); swRunning=false; clearInterval(swIv); }
+    if(swRunning){ swElapsed+=Math.floor((Date.now()-swStart)/1000); swRunning=false; clearInterval(swIv); swIv=null; }
     else { swStart=Date.now(); swRunning=true; swIv=setInterval(swTick,1000); }
     persistTimer(); renderSeances();
   };
-  ctrl.appendChild(startBtn);
-  if(swElapsed>0||swRunning){ const rb=h("button",null,"Reset"); rb.onclick=()=>{resetTimer();renderSeances();}; ctrl.appendChild(rb); }
-  bar.appendChild(ctrl); root.appendChild(bar);
+  chronoRow.appendChild(startBtn);
+  if(swElapsed>0||swRunning){
+    const rb=h("button","se-reset","Reset"); rb.type="button";
+    rb.onclick=()=>{ resetTimer(); renderSeances(); };
+    chronoRow.appendChild(rb);
+  }
+  chronoBox.appendChild(chronoRow);
+  const bar=h("div","se-bar"); const fill=h("i"); fill.id="session-prog-fill"; bar.appendChild(fill);
+  chronoBox.appendChild(bar);
+  grid.appendChild(chronoBox);
+  root.appendChild(grid);
+  if(swRunning && !swIv) swIv=setInterval(swTick,1000);
 
-  if(!freeMode && currentDay==="quotidien"){
+  const list=h("div","se-list"); root.appendChild(list);
+
+  if(isDaily){
     const state=dailyState();
-    const intro=h("div","card glass");
-    intro.appendChild(h("p","ex-name","Routine quotidienne"));
-    intro.appendChild(h("p","ex-meta","À faire chaque jour · même les jours sans séance"));
-    root.appendChild(intro);
-    [{key:"pompes",name:"Pompes",count:"10 répétitions"},{key:"abdos",name:"Abdos",count:"10 répétitions"}].forEach(item=>{
-      const card=h("div","card glass");
-      if(DAILY_IMAGES[item.key]){ const img=h("img","ex-img"); img.src=DAILY_IMAGES[item.key]; img.alt="Illustration : "+item.name; img.loading="lazy"; card.appendChild(img); }
-      const row=h("div","ex-row"); const left=h("div");
-      left.appendChild(h("p","ex-name",item.name)); left.appendChild(h("p","ex-meta",item.count)); row.appendChild(left);
-      const check=h("button","btn sm" ,state[item.key]?"✓ Fait":"À faire");
-      check.style.minWidth="94px"; check.style.background=state[item.key]?"var(--secondary)":"var(--primary)";
-      if(state[item.key]) check.style.color="var(--text)";
-      check.onclick=()=>{setDailyState(item.key,!dailyState()[item.key]);renderSeances();};
-      row.appendChild(check); card.appendChild(row); root.appendChild(card);
+    const items=[{key:"pompes",name:"Pompes",count:"10 répétitions"},{key:"abdos",name:"Abdos",count:"10 répétitions"}];
+    items.forEach((item,idx)=>{
+      const flip=idx%2===1;
+      const block=h("div","se-exo"+(flip?" flip":""));
+      block.style.animationDelay=(idx*0.08)+"s";
+      const photo=h("div","se-photo");
+      if(DAILY_IMAGES[item.key]){
+        const img=h("img","se-img"); img.src=DAILY_IMAGES[item.key];
+        img.alt="Illustration : "+item.name; img.loading="lazy"; photo.appendChild(img);
+      }
+      const txt=h("div","se-txt");
+      txt.appendChild(h("p","se-name",item.name));
+      txt.appendChild(h("p","se-meta",item.count+" · chaque jour"));
+      const check=h("button","btn sm se-daily-check",state[item.key]?"✓ Fait":"À faire");
+      check.type="button";
+      check.setAttribute("aria-pressed",state[item.key]?"true":"false");
+      if(state[item.key]){ check.style.background="var(--secondary)"; check.style.color="var(--text)"; }
+      check.onclick=()=>{ setDailyState(item.key,!dailyState()[item.key]); renderSeances(); };
+      txt.appendChild(check);
+      if(flip){ block.appendChild(txt); block.appendChild(photo); }
+      else { block.appendChild(photo); block.appendChild(txt); }
+      list.appendChild(block);
+      if(idx<items.length-1) list.appendChild(buildRest("quotidien-"+idx, flip, idx));
     });
     const done=Object.values(state).filter(Boolean).length;
-    const summary=h("div","card glass");
-    summary.appendChild(h("p","ex-name",done===2?"Routine terminée !":`${done} / 2 exercices terminés`));
-    summary.appendChild(h("p","ex-meta","10 pompes + 10 abdos chaque jour"));
+    progTxt.textContent=done+"/2 exos";
+    fill.style.width=(done/2*100)+"%";
+    const summary=h("div","card glass se-bottom");
+    summary.appendChild(h("p","ex-name",done===2?"Routine terminée !":done+" / 2 exercices terminés"));
+    summary.appendChild(h("p","ex-meta","10 pompes + 10 abdos chaque jour, même les jours sans séance"));
     root.appendChild(summary);
     return;
   }
 
-  const day=freeMode?{label:"Libre",sub:"Séance libre",exos:freeExos}:DAYS[currentDay];
-  const exoList=day.exos;
-  let totalSets=0;
+  if(!exoList.length){
+    list.appendChild(h("p","br-empty","Aucun exercice pour l'instant. Ajoute-en un ci-dessous."));
+  }
 
   exoList.forEach((ex,exIdx)=>{
     const st=getExState(ex.id);
     if(st.weight===null&&ex.weight!=null) st.weight=ex.weight;
     while(st.done.length<ex.sets) st.done.push(false);
     if(st.done.length>ex.sets) st.done=st.done.slice(0,ex.sets);
-    totalSets+=ex.sets;
 
-    const card=h("div","card glass");
-    card.style.animation="br-slide .55s cubic-bezier(.16,1,.3,1) both";
-    card.style.animationDelay=(exIdx*0.08)+"s";
-    if(EX_IMAGES[ex.name]){ const img=h("img","ex-img"); img.src=EX_IMAGES[ex.name]; img.alt="Illustration : "+ex.name; img.loading="lazy"; card.appendChild(img); }
+    const flip=exIdx%2===1;
+    const block=h("div","se-exo"+(flip?" flip":""));
+    block.style.animationDelay=(exIdx*0.08)+"s";
 
-    const row=h("div","ex-row");
-    const left=h("div");
-    left.appendChild(h("p","ex-name",ex.name));
-    left.appendChild(h("p","ex-meta",`${ex.sets} × ${ex.reps}`));
-    row.appendChild(left);
+    const photo=h("div","se-photo");
+    if(EX_IMAGES[ex.name]){
+      const img=h("img","se-img"); img.src=EX_IMAGES[ex.name];
+      img.alt="Illustration : "+ex.name; img.loading="lazy"; photo.appendChild(img);
+    }
 
-    const loadWrap=h("div","ex-load");
-    if(ex.bw) loadWrap.appendChild(h("span","load-bw","Poids du corps"));
-    else {
-      const inp=h("input","load-val"); inp.type="number"; inp.step="0.5"; inp.value=st.weight; inp.setAttribute("aria-label","Poids pour "+ex.name+" en kilos");
-      inp.oninput=()=>{ st.weight=parseFloat(inp.value)||0; saveSoon(); };
-      loadWrap.appendChild(inp);
-      loadWrap.appendChild(h("span","load-unit",ex.unit||"kg"));
+    const txt=h("div","se-txt");
+    txt.appendChild(h("p","se-name",ex.name));
+    const meta=h("p","se-meta");
+    meta.appendChild(document.createTextNode(ex.sets+" × "+ex.reps+" · "));
+    if(ex.bw){
+      meta.appendChild(document.createTextNode("poids du corps"));
+    } else {
+      const inp=h("input","load-val"); inp.type="number"; inp.step="0.5"; inp.value=st.weight;
+      inp.setAttribute("aria-label","Poids pour "+ex.name+" en kilos");
+      inp.oninput=()=>{ st.weight=parseFloat(inp.value)||0; saveSoon(); updateProg(); };
+      meta.appendChild(inp);
+      meta.appendChild(document.createTextNode(" "+(ex.unit||"kg")));
+    }
+    txt.appendChild(meta);
+    if(!ex.bw){
       const sug=suggestWeight(ex.name, st.weight||ex.weight||0);
       if(sug){
         const srow=h("div","suggest");
         srow.appendChild(document.createTextNode("Essaye "));
-        const sb=h("button",null,String(sug).replace(".",",")+" kg");
-        sb.onclick=()=>{ st.weight=sug; inp.value=sug; saveSoon(); };
-        srow.appendChild(sb); loadWrap.appendChild(srow);
+        const sb=h("button",null,String(sug).replace(".",",")+" kg"); sb.type="button";
+        sb.onclick=()=>{ st.weight=sug; saveSoon(); renderSeances(); };
+        srow.appendChild(sb); txt.appendChild(srow);
       }
     }
-    row.appendChild(loadWrap); card.appendChild(row);
 
-    const sets=h("div","sets");
+    const sets=h("div","se-sets");
     for(let i=0;i<ex.sets;i++){
-      const chip=h("button","chip"+(st.done[i]?" done":""), st.done[i]?"✓":String(i+1));
+      const chip=h("button","se-chip"+(st.done[i]?" done":""));
       chip.type="button";
       chip.setAttribute("aria-pressed",st.done[i]?"true":"false");
       chip.setAttribute("aria-label","Série "+(i+1)+" de "+ex.name+(st.done[i]?" : faite":" : à faire"));
       chip.onclick=()=>{
         st.done[i]=!st.done[i]; if(st.done[i]) vibrate(18); save(true);
-        chip.classList.toggle("done",st.done[i]); chip.textContent=st.done[i]?"✓":String(i+1);
+        chip.classList.toggle("done",st.done[i]);
         chip.setAttribute("aria-pressed",st.done[i]?"true":"false");
         chip.setAttribute("aria-label","Série "+(i+1)+" de "+ex.name+(st.done[i]?" : faite":" : à faire"));
         updateProg();
       };
       sets.appendChild(chip);
     }
-    card.appendChild(sets);
+    txt.appendChild(sets);
 
-    const rest=h("button","rest",`Repos ${ex.rest}s`); rest.type="button";
-    rest.dataset.running="0"; rest.dataset.base=`Repos ${ex.rest}s`;
-    rest.onclick=()=>startTimer(rest,ex.rest);
-    card.appendChild(rest);
-
-    const edit=h("div","edit-actions");
-    const editBtn=h("button","btn ghost sm","Séries / reps");
+    const edit=h("div","se-edit");
+    const editBtn=h("button","btn ghost sm","Séries / reps"); editBtn.type="button";
     editBtn.onclick=()=>{
       const ns=prompt("Nombre de séries (1-10)",ex.sets);
       const nr=prompt("Nombre de reps (1-100)",ex.reps);
-      if(ns) ex.sets=Math.max(1,parseInt(ns)||ex.sets);
-      if(nr) ex.reps=Math.max(1,parseInt(nr)||ex.reps);
+      if(ns) ex.sets=Math.max(1,Math.min(10,parseInt(ns)||ex.sets));
+      if(nr) ex.reps=Math.max(1,Math.min(100,parseInt(nr)||ex.reps));
       save(); renderSeances();
     };
     edit.appendChild(editBtn);
-    const delBtn=h("button","btn ghost sm","Retirer");
+    const delBtn=h("button","btn ghost sm","Retirer"); delBtn.type="button";
     delBtn.onclick=()=>{
       if(freeMode) freeExos.splice(exIdx,1); else day.exos.splice(exIdx,1);
       save(); renderSeances();
     };
-    edit.appendChild(delBtn); card.appendChild(edit);
-    root.appendChild(card);
-  });
+    edit.appendChild(delBtn); txt.appendChild(edit);
 
-  function updateProg(){
-    let ts=0,ds=0,tr=0,vol=0;
-    exoList.forEach(ex=>{ const s=getExState(ex.id); const d=s.done.filter(Boolean).length; ts+=ex.sets; ds+=d; tr+=d*ex.reps; if(!ex.bw) vol+=d*ex.reps*(s.weight||0); });
-    const fill=document.getElementById("session-prog-fill");
-    if(fill) fill.style.width=(ts?Math.round(ds/ts*100):0)+"%";
-    const volEl=document.getElementById("vol-summary");
-    if(volEl) volEl.textContent=ds+" / "+ts+" séries · "+tr+" reps"+(vol>0?" · "+vol+" kg":"");
-  }
+    if(flip){ block.appendChild(txt); block.appendChild(photo); }
+    else { block.appendChild(photo); block.appendChild(txt); }
+    list.appendChild(block);
+
+    if(exIdx<exoList.length-1){
+      list.appendChild(buildRest((freeMode?"libre":currentDay)+"-"+exIdx, flip, exIdx));
+    }
+  });
   updateProg();
 
-  const addCard=h("div","card glass add-exo");
+  const addCard=h("div","card glass add-exo se-bottom");
   const addLbl=h("label","ex-name","Ajouter un exercice"); addLbl.htmlFor="add-exo-select"; addCard.appendChild(addLbl);
   const sel=h("select"); sel.id="add-exo-select";
   const opt0=h("option",null,"— Choisir —"); opt0.value=""; sel.appendChild(opt0);
@@ -1256,7 +1419,7 @@ function renderSeances(){
   const volMeta=h("p","ex-meta"); volMeta.id="vol-summary"; vol.appendChild(volMeta); root.appendChild(vol);
   updateProg();
 
-  const finishBtn=h("button","btn","Terminer la séance");
+  const finishBtn=h("button","btn se-finish","Terminer la séance"); finishBtn.type="button";
   finishBtn.onclick=()=>renderFinishSheet(root, day, freeMode);
   root.appendChild(finishBtn);
 }
